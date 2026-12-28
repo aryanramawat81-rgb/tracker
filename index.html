@@ -51,18 +51,18 @@
       </div>
       <h1 class="text-3xl font-bold text-white">Apna Study Tracker</h1>
       <p class="text-sm text-slate-400">
-        Har student ka alag subjects, teachers, hours, progress bar aur calendar sync. Session saved rahega.
+        Har student ka alag setup, progress bar aur calendar sync. Session saved rahega.
       </p>
       <button id="gateLoginBtn" class="btn-primary w-full text-sm">Continue with Google</button>
       <p id="authError" class="text-xs text-rose-400 hidden"></p>
     </div>
   </div>
 
-  <!-- ADMIN ROLE PICKER (Only for ADMIN_EMAIL) -->
+  <!-- ADMIN ROLE PICKER -->
   <div id="roleModal" class="hidden min-h-[85vh] flex items-center justify-center">
     <div class="glass max-w-md w-full p-7 text-center space-y-4">
       <h2 class="text-2xl font-bold text-white">Kaise Login Karna Hai?</h2>
-      <p class="text-xs text-slate-400" id="roleEmailLabel"></p>
+      <p class="text-xs text-slate-400" id="roleNameLabel"></p>
       <div class="grid grid-cols-1 gap-3 pt-2">
         <button id="chooseAdminBtn" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold py-3 rounded-xl text-sm">
           Login as Admin
@@ -80,28 +80,32 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-2xl font-bold text-white">First-Time Setup</h2>
-          <p class="text-xs text-slate-400">Ek baar set kar le, baaki auto-sync hota rahega</p>
+          <p class="text-xs text-slate-400">Apna naam aur plan fill karo, baaki auto-sync hota rahega</p>
         </div>
-        <span id="onboardUserEmail" class="text-xs text-blue-300 bg-blue-950/60 px-3 py-1 rounded-full"></span>
+        <span id="onboardNameBadge" class="text-xs text-blue-300 bg-blue-950/60 px-3 py-1 rounded-full"></span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5 text-sm">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-sm">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Your Name</label>
+          <input id="obName" placeholder="Enter your name" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Course / Exam</label>
-          <input id="obCourse" value="CA Inter Both Groups" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <input id="obCourse" placeholder="Course or exam title" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Target Exam Date</label>
-          <input id="obTargetDate" type="date" value="2027-09-01" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <input id="obTargetDate" type="date" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Daily Target Hours</label>
-          <input id="obDailyHours" type="number" step="0.5" min="1" max="18" value="8" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <input id="obDailyHours" type="number" step="0.5" min="1" max="18" placeholder="Daily hours" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         </div>
       </div>
 
       <div class="flex items-center justify-between mb-2">
-        <h3 class="font-semibold text-white text-sm">Subjects, Teachers & Lectures</h3>
+        <h3 class="font-semibold text-white text-sm">Subjects & Lectures</h3>
         <button id="obAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
       </div>
       <div id="obSubjectsList" class="space-y-2.5 mb-5"></div>
@@ -116,7 +120,7 @@
   <div id="appShell" class="hidden max-w-6xl mx-auto space-y-5">
     <header class="glass p-4 md:px-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-xl md:text-2xl font-bold text-white">StudyFlow</h1>
           <span id="courseBadge" class="text-xs bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2.5 py-0.5 rounded-full"></span>
           <span id="modeBadge" class="text-xs bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full">User Mode</span>
@@ -214,7 +218,7 @@
           </select>
         </div>
         <div id="dailyChecks" class="space-y-2 mb-4"></div>
-        <textarea id="dayNotes" rows="2" placeholder="Aaj ka revision / backlog note..."
+        <textarea id="dayNotes" rows="2" placeholder="Daily revision / backlog note..."
           class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-white mb-3"></textarea>
         <div class="flex items-center justify-between">
           <span id="dayMsg" class="text-xs text-emerald-400"></span>
@@ -226,11 +230,15 @@
     <!-- TAB 3: SETUP -->
     <section id="tab-setup" class="hidden space-y-5">
       <div class="glass p-5 space-y-4">
-        <h2 class="font-bold text-white">Course & Timeline</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+        <h2 class="font-bold text-white">Profile & Timeline</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Your Name</label>
+            <input id="cfgName" placeholder="Your name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Course</label>
-            <input id="cfgCourse" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <input id="cfgCourse" placeholder="Course name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Target Exam Date</label>
@@ -238,7 +246,7 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Daily Target Hours</label>
-            <input id="cfgDailyHours" type="number" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <input id="cfgDailyHours" type="number" step="0.5" placeholder="Daily hours" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
           </div>
         </div>
 
@@ -272,7 +280,6 @@
           <thead class="text-xs text-slate-400 border-b border-slate-700">
             <tr>
               <th class="py-2 pr-3">Name</th>
-              <th class="py-2 pr-3">Email</th>
               <th class="py-2 pr-3">Course</th>
               <th class="py-2 pr-3">Progress</th>
               <th class="py-2">Updated</th>
@@ -314,20 +321,18 @@
 
     let currentUser = null;
     let isAdminUser = false;
-    let activeMode = "user"; // "user" | "admin"
+    let activeMode = "user";
     let state = null;
     let draftSubjects = [
-      { id: "s1", name: "Corporate & Other Laws", teacher: "Shubham Singhal", totalLectures: 60, completedLectures: 0, hoursPerLecture: 2, dailyTarget: 1 },
-      { id: "s2", name: "Advanced Accounting", teacher: "Akash Kandoi", totalLectures: 80, completedLectures: 0, hoursPerLecture: 2, dailyTarget: 1 },
-      { id: "s3", name: "Direct Taxation", teacher: "BB Sir", totalLectures: 65, completedLectures: 0, hoursPerLecture: 2, dailyTarget: 1 }
+      { id: "s1", name: "", teacher: "", totalLectures: "", completedLectures: 0, hoursPerLecture: "", dailyTarget: "" }
     ];
     let viewDate = new Date();
     let selectedDate = new Date().toISOString().split("T")[0];
 
     function defaultTimetable() {
       return [
-        { time: "7:30 AM - 12:00 PM", task: "Morning Theory & Revision" },
-        { time: "2:00 PM - 7:00 PM", task: "Lectures & Practice" }
+        { time: "Morning Slot", task: "Study Block" },
+        { time: "Evening Slot", task: "Practice & Revision" }
       ];
     }
 
@@ -340,13 +345,15 @@
     async function persistState(statusText = "Synced with Firestore") {
       if (!currentUser || !state) return;
       state.updatedAt = new Date().toISOString();
+      const displayName = (state.displayName || currentUser.displayName || "Student").trim();
       await setDoc(doc(db, "users", currentUser.uid), {
-        name: currentUser.displayName || "Student",
+        name: displayName,
         email: currentUser.email,
         updatedAt: state.updatedAt,
         state
       }, { merge: true });
       document.getElementById("syncStatus").textContent = statusText;
+      document.getElementById("userPill").textContent = displayName;
     }
 
     function renderSubjectEditor(containerId, arr, onChange) {
@@ -355,23 +362,23 @@
         <div class="grid grid-cols-2 md:grid-cols-6 gap-2 bg-slate-950/60 border border-slate-800 p-3 rounded-xl text-xs">
           <div>
             <div class="text-[10px] text-slate-400 mb-1">Subject</div>
-            <input value="${s.name}" data-i="${i}" data-f="name" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <input value="${s.name || ""}" placeholder="Subject name" data-i="${i}" data-f="name" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">Teacher</div>
-            <input value="${s.teacher || ""}" data-i="${i}" data-f="teacher" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <div class="text-[10px] text-slate-400 mb-1">Instructor</div>
+            <input value="${s.teacher || ""}" placeholder="Instructor" data-i="${i}" data-f="teacher" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
             <div class="text-[10px] text-slate-400 mb-1">Total Lec</div>
-            <input type="number" value="${s.totalLectures}" data-i="${i}" data-f="totalLectures" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <input type="number" value="${s.totalLectures ?? ""}" placeholder="Total" data-i="${i}" data-f="totalLectures" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
             <div class="text-[10px] text-slate-400 mb-1">Hrs / Lec</div>
-            <input type="number" step="0.5" value="${s.hoursPerLecture}" data-i="${i}" data-f="hoursPerLecture" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <input type="number" step="0.5" value="${s.hoursPerLecture ?? ""}" placeholder="Hours" data-i="${i}" data-f="hoursPerLecture" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
             <div class="text-[10px] text-slate-400 mb-1">Lec / Day</div>
-            <input type="number" value="${s.dailyTarget}" data-i="${i}" data-f="dailyTarget" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <input type="number" value="${s.dailyTarget ?? ""}" placeholder="Per day" data-i="${i}" data-f="dailyTarget" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div class="flex items-end">
             ${arr.length > 1 ? `<button data-i="${i}" class="sub-rm w-full bg-rose-950 text-rose-300 py-1.5 rounded">Remove</button>` : ""}
@@ -381,7 +388,7 @@
 
       box.querySelectorAll(".sub-f").forEach(inp => inp.onchange = () => {
         const f = inp.dataset.f;
-        arr[inp.dataset.i][f] = ["totalLectures", "hoursPerLecture", "dailyTarget"].includes(f) ? Number(inp.value) : inp.value;
+        arr[inp.dataset.i][f] = ["totalLectures", "hoursPerLecture", "dailyTarget"].includes(f) ? Number(inp.value || 0) : inp.value;
       });
       box.querySelectorAll(".sub-rm").forEach(b => b.onclick = () => {
         arr.splice(Number(b.dataset.i), 1);
@@ -390,17 +397,19 @@
     }
 
     document.getElementById("obAddSubBtn").onclick = () => {
-      draftSubjects.push({ id: "s" + Date.now(), name: "", teacher: "", totalLectures: 40, completedLectures: 0, hoursPerLecture: 1.5, dailyTarget: 1 });
-      renderSubjectEditor("obSubjectsList", draftSubjects, () => renderSubjectEditor("obSubjectsList", draftSubjects, arguments.callee));
+      draftSubjects.push({ id: "s" + Date.now(), name: "", teacher: "", totalLectures: "", completedLectures: 0, hoursPerLecture: "", dailyTarget: "" });
+      renderSubjectEditor("obSubjectsList", draftSubjects, () => {});
     };
 
     document.getElementById("obFinishBtn").onclick = async () => {
+      const displayName = (document.getElementById("obName").value || currentUser.displayName || "Student").trim();
       state = {
+        displayName,
         course: document.getElementById("obCourse").value.trim() || "Study Plan",
-        targetDate: document.getElementById("obTargetDate").value || "2027-09-01",
+        targetDate: document.getElementById("obTargetDate").value || "",
         startDate: new Date().toISOString().split("T")[0],
-        dailyHours: Number(document.getElementById("obDailyHours").value || 8),
-        subjects: draftSubjects.filter(s => s.name.trim()),
+        dailyHours: Number(document.getElementById("obDailyHours").value || 0),
+        subjects: draftSubjects.filter(s => (s.name || "").trim()),
         timetable: defaultTimetable(),
         logs: {}
       };
@@ -412,7 +421,8 @@
       activeMode = mode;
       hideAllViews();
       document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("userPill").textContent = currentUser.displayName || currentUser.email;
+      const displayName = state?.displayName || currentUser.displayName || "Student";
+      document.getElementById("userPill").textContent = displayName;
       document.getElementById("courseBadge").textContent = state?.course || "Study Plan";
 
       const switchBtn = document.getElementById("switchModeBtn");
@@ -449,8 +459,10 @@
       else {
         hideAllViews();
         document.getElementById("onboardingView").classList.remove("hidden");
-        document.getElementById("onboardUserEmail").textContent = currentUser.email;
-        renderSubjectEditor("obSubjectsList", draftSubjects, () => renderSubjectEditor("obSubjectsList", draftSubjects, () => {}));
+        const initialName = state?.displayName || currentUser.displayName || "Student";
+        document.getElementById("obName").value = initialName;
+        document.getElementById("onboardNameBadge").textContent = initialName;
+        renderSubjectEditor("obSubjectsList", draftSubjects, () => {});
       }
     }
 
@@ -493,9 +505,10 @@
       else if (diff < 0) { st.textContent = "Backlog"; st.className = "text-xl font-bold text-rose-400 mt-1"; stSub.textContent = `${Math.abs(diff)} lec behind`; }
       else { st.textContent = "On Track"; st.className = "text-xl font-bold text-blue-400 mt-1"; stSub.textContent = "Exact pace"; }
 
-      const daysLeft = Math.ceil((new Date(state.targetDate || "2027-09-01") - new Date()) / 86400000);
-      document.getElementById("statDaysLeft").textContent = `${daysLeft} days`;
-      document.getElementById("statTarget").textContent = `Target: ${state.targetDate || "-"}`;
+      const targetText = state.targetDate || "--";
+      const daysLeft = state.targetDate ? Math.ceil((new Date(state.targetDate) - new Date()) / 86400000) : "--";
+      document.getElementById("statDaysLeft").textContent = daysLeft === "--" ? "--" : `${daysLeft} days`;
+      document.getElementById("statTarget").textContent = `Target: ${targetText}`;
       document.getElementById("statStreak").textContent = `${Object.keys(state.logs || {}).length}`;
 
       document.getElementById("subjectList").innerHTML = subs.map(s => {
@@ -568,7 +581,7 @@
             <input type="checkbox" data-id="${s.id}" class="dc accent-blue-500 w-4 h-4" ${log.checked?.[s.id] ? "checked" : ""} />
             ${s.name}
           </span>
-          <span class="text-xs text-slate-400">${s.dailyTarget || 1} lec/day</span>
+          <span class="text-xs text-slate-400">${s.dailyTarget || 0} lec/day</span>
         </label>
       `).join("");
     }
@@ -584,9 +597,10 @@
     };
 
     function renderSetup() {
+      document.getElementById("cfgName").value = state.displayName || currentUser.displayName || "";
       document.getElementById("cfgCourse").value = state.course || "";
-      document.getElementById("cfgTargetDate").value = state.targetDate || "2027-09-01";
-      document.getElementById("cfgDailyHours").value = state.dailyHours || 8;
+      document.getElementById("cfgTargetDate").value = state.targetDate || "";
+      document.getElementById("cfgDailyHours").value = state.dailyHours || "";
       renderSubjectEditor("cfgSubjectsList", state.subjects, renderSetup);
 
       document.getElementById("cfgSlotsList").innerHTML = state.timetable.map((t, i) => `
@@ -601,17 +615,18 @@
     }
 
     document.getElementById("cfgAddSubBtn").onclick = () => {
-      state.subjects.push({ id: "s" + Date.now(), name: "New Subject", teacher: "", totalLectures: 40, completedLectures: 0, hoursPerLecture: 2, dailyTarget: 1 });
+      state.subjects.push({ id: "s" + Date.now(), name: "", teacher: "", totalLectures: "", completedLectures: 0, hoursPerLecture: "", dailyTarget: "" });
       renderSetup();
     };
     document.getElementById("cfgAddSlotBtn").onclick = () => {
-      state.timetable.push({ time: "8:00 AM - 10:00 AM", task: "Study Slot" });
+      state.timetable.push({ time: "Time slot", task: "Study block" });
       renderSetup();
     };
     document.getElementById("cfgSaveBtn").onclick = async () => {
+      state.displayName = (document.getElementById("cfgName").value || currentUser.displayName || "Student").trim();
       state.course = document.getElementById("cfgCourse").value.trim() || "Study Plan";
-      state.targetDate = document.getElementById("cfgTargetDate").value || "2027-09-01";
-      state.dailyHours = Number(document.getElementById("cfgDailyHours").value || 8);
+      state.targetDate = document.getElementById("cfgTargetDate").value || "";
+      state.dailyHours = Number(document.getElementById("cfgDailyHours").value || 0);
       await persistState("Setup synced");
       document.getElementById("courseBadge").textContent = state.course;
       document.getElementById("cfgMsg").textContent = "Synced!";
@@ -621,7 +636,7 @@
     async function loadAdmin() {
       if (!isAdminUser) return;
       const body = document.getElementById("adminBody");
-      body.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
+      body.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
       const snap = await getDocs(collection(db, "users"));
       body.innerHTML = "";
       snap.forEach(d => {
@@ -631,9 +646,8 @@
         const done = subs.reduce((a, s) => a + Number(s.completedLectures || 0), 0);
         body.innerHTML += `
           <tr>
-            <td class="py-2 pr-3 font-medium text-white">${u.name || "-"}</td>
-            <td class="py-2 pr-3 text-slate-300">${u.email || "-"}</td>
-            <td class="py-2 pr-3">${u.state?.course || "-"}</td>
+            <td class="py-2 pr-3 font-medium text-white">${u.state?.displayName || u.name || "-"}</td>
+            <td class="py-2 pr-3 text-slate-300">${u.state?.course || "-"}</td>
             <td class="py-2 pr-3 text-blue-400">${done}/${total}</td>
             <td class="py-2 text-xs text-slate-400">${u.updatedAt ? new Date(u.updatedAt).toLocaleString() : "-"}</td>
           </tr>
@@ -677,7 +691,7 @@
       if (isAdminUser) {
         hideAllViews();
         document.getElementById("roleModal").classList.remove("hidden");
-        document.getElementById("roleEmailLabel").textContent = user.email;
+        document.getElementById("roleNameLabel").textContent = state?.displayName || user.displayName || "Admin";
       } else {
         checkSetupAndEnterUser();
       }
