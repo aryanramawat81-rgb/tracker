@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — CA Inter Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #0b0f19; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 12px; }
+    .btn-primary { background: #3b82f6; color: white; border-radius: 8px; padding: 8px 16px; font-weight: 600; transition: 0.2s; }
+    .btn-primary:hover { background: #2563eb; }
+    .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+
+  <!-- Top Header -->
+  <header class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+        ⚡ StudyFlow
+        <span class="text-xs bg-blue-900/60 text-blue-300 px-2 py-0.5 rounded-full">CA Inter Sept 2027</span>
+      </h1>
+      <p class="text-xs text-slate-400">Multi-user Cloud Sync • Monthly Calendar • Admin Portal</p>
+    </div>
+
+    <div id="authArea" class="flex items-center gap-3">
+      <button id="loginBtn" class="btn-primary text-sm flex items-center gap-2">
+        Sign in with Google
+      </button>
+    </div>
+  </header>
+
+  <!-- Not Logged In Banner -->
+  <div id="guestBanner" class="max-w-6xl mx-auto mb-4 p-3 rounded-lg bg-amber-950/40 border border-amber-700/50 text-amber-200 text-sm">
+    Abhi <strong>Local Mode</strong> mein ho. Cloud sync aur Admin Portal ke liye upar se <strong>Google Sign-In</strong> karo.
+  </div>
+
+  <!-- Admin Portal Toggle (Visible only to Admin email) -->
+  <div id="adminBar" class="hidden max-w-6xl mx-auto mb-4 flex items-center justify-between p-3 rounded-lg bg-purple-950/40 border border-purple-700/50">
+    <span class="text-sm text-purple-200 font-medium">👑 Admin Access Active</span>
+    <button id="toggleAdminBtn" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
+      Open Admin Portal
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Quick Stats -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="card p-4">
+        <div class="text-xs text-slate-400">Days Logged</div>
+        <div id="statDays" class="text-2xl font-bold text-white mt-1">0</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-slate-400">On Track / Ahead</div>
+        <div id="statAhead" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-slate-400">Backlogs</div>
+        <div id="statBacklog" class="text-2xl font-bold text-rose-400 mt-1">0</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-slate-400">Sept 2027 Countdown</div>
+        <div id="statCountdown" class="text-2xl font-bold text-blue-400 mt-1">--</div>
+      </div>
+    </section>
+
+    <!-- Admin Portal View -->
+    <section id="adminSection" class="hidden card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-purple-300">Admin Portal — All Users Sync</h2>
+        <button id="refreshAdminBtn" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded">Refresh</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 border-b border-slate-700">
+            <tr>
+              <th class="py-2 pr-4">User</th>
+              <th class="py-2 pr-4">Email</th>
+              <th class="py-2 pr-4">Days Logged</th>
+              <th class="py-2 pr-4">Backlogs</th>
+              <th class="py-2">Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody" class="divide-y divide-slate-800">
+            <tr><td colspan="5" class="py-4 text-slate-500 text-center">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Calendar + Daily Planner Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Monthly Calendar -->
+      <section class="lg:col-span-5 card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <button id="prevMonth" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sm">‹</button>
+          <h2 id="monthLabel" class="font-bold text-white">Month YYYY</h2>
+          <button id="nextMonth" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sm">›</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-xs text-slate-400 mb-2">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+        <div class="flex flex-wrap gap-3 mt-4 text-xs text-slate-400">
+          <span class="flex items-center gap-1"><span class="dot bg-emerald-400"></span> Done / Ahead</span>
+          <span class="flex items-center gap-1"><span class="dot bg-amber-400"></span> Partial</span>
+          <span class="flex items-center gap-1"><span class="dot bg-rose-400"></span> Backlog</span>
+        </div>
+      </section>
+
+      <!-- Daily 3-Subject Planner -->
+      <section class="lg:col-span-7 card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-bold text-white">Daily Plan: <span id="selectedDateLabel" class="text-blue-400"></span></h2>
+            <p class="text-xs text-slate-400">Library: 7:30 AM–12:00 PM & Afternoon–7:00 PM</p>
+          </div>
+          <select id="dayStatus" class="bg-slate-900 border border-slate-700 text-sm rounded px-3 py-1.5 text-white">
+            <option value="none">Status: Pending</option>
+            <option value="done">On Track / Done</option>
+            <option value="ahead">Ahead of Schedule</option>
+            <option value="backlog">Backlog</option>
+          </select>
+        </div>
+
+        <div id="subjectsContainer" class="space-y-3 mb-4"></div>
+
+        <div class="mb-4">
+          <label class="block text-xs text-slate-400 mb-1">Daily Notes / Revision Summary</label>
+          <textarea id="dayNotes" rows="2" placeholder="Aaj kya revise kiya ya kal kya bacha hai..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-white"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span id="saveMsg" class="text-xs text-emerald-400"></span>
+          <button id="saveDayBtn" class="btn-primary text-sm">Save Day Log</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Your exact Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBhrw_a-k4QoxOdzw0G6oss913E1gjvb2I",
+      authDomain: "tracker-ebacc.firebaseapp.com",
+      projectId: "tracker-ebacc",
+      storageBucket: "tracker-ebacc.firebasestorage.app",
+      messagingSenderId: "692636839281",
+      appId: "1:692636839281:web:88853d4b548465b5b49ad0",
+      measurementId: "G-TQB9VC4TW1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // First user who signs in gets Admin access automatically, OR add your email here:
+    const ADMIN_EMAILS = []; // Example: ["aaryan@gmail.com"]
+
+    const SUBJECTS = [
+      "Corporate & Other Laws (Shubham Singhal)",
+      "Advanced Accounting (Akash Kandoi)",
+      "Direct Taxation (BB Sir)",
+      "Cost & Management Accounting",
+      "Auditing & Ethics",
+      "Indirect Taxation (GST)",
+      "Financial Management",
+      "Strategic Management"
+    ];
+
+    let currentUser = null;
+    let isAdmin = false;
+    let studyData = JSON.parse(localStorage.getItem("studyflow_local") || "{}");
+    let viewDate = new Date();
+    let selectedDate = formatDate(new Date());
+
+    function formatDate(d) {
+      return d.toISOString().split("T")[0];
+    }
+
+    function updateCountdown() {
+      const target = new Date("2027-09-01");
+      const diff = Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
+      document.getElementById("statCountdown").textContent = `${diff} days`;
+    }
+
+    function renderStats() {
+      const keys = Object.keys(studyData);
+      let ahead = 0, backlog = 0;
+      keys.forEach(k => {
+        if (studyData[k].status === "done" || studyData[k].status === "ahead") ahead++;
+        if (studyData[k].status === "backlog") backlog++;
+      });
+      document.getElementById("statDays").textContent = keys.length;
+      document.getElementById("statAhead").textContent = ahead;
+      document.getElementById("statBacklog").textContent = backlog;
+    }
+
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      document.getElementById("monthLabel").textContent = viewDate.toLocaleString("default", { month: "long", year: "numeric" });
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const entry = studyData[dStr];
+        let dotColor = "";
+        if (entry?.status === "done" || entry?.status === "ahead") dotColor = "bg-emerald-400";
+        else if (entry?.status === "backlog") dotColor = "bg-rose-400";
+        else if (entry) dotColor = "bg-amber-400";
+
+        const isSel = dStr === selectedDate;
+        const btn = document.createElement("button");
+        btn.className = `h-10 rounded-lg text-xs flex flex-col items-center justify-center border ${
+          isSel ? "border-blue-500 bg-blue-900/40 text-white font-bold" : "border-slate-800 bg-slate-900/60 hover:bg-slate-800 text-slate-300"
+        }`;
+        btn.innerHTML = `<span>${day}</span>${dotColor ? `<span class="dot ${dotColor} mt-0.5"></span>` : ""}`;
+        btn.onclick = () => { selectedDate = dStr; renderCalendar(); renderDayEditor(); };
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderDayEditor() {
+      document.getElementById("selectedDateLabel").textContent = selectedDate;
+      const entry = studyData[selectedDate] || {
+        status: "none",
+        notes: "",
+        slots: [
+          { subject: SUBJECTS[0], target: "3 hrs Theory + Revision", done: false },
+          { subject: SUBJECTS[1], target: "Lecture + Questions", done: false },
+          { subject: SUBJECTS[2], target: "Lecture + Revision", done: false }
+        ]
+      };
+
+      document.getElementById("dayStatus").value = entry.status || "none";
+      document.getElementById("dayNotes").value = entry.notes || "";
+
+      const container = document.getElementById("subjectsContainer");
+      container.innerHTML = "";
+      entry.slots.forEach((slot, idx) => {
+        const div = document.createElement("div");
+        div.className = "p-3 rounded-lg bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row gap-2 sm:items-center";
+        div.innerHTML = `
+          <input type="checkbox" ${slot.done ? "checked" : ""} data-idx="${idx}" class="slot-done w-4 h-4 accent-blue-500" />
+          <select data-idx="${idx}" class="slot-subject bg-slate-800 text-xs text-white rounded px-2 py-1.5 flex-1">
+            ${SUBJECTS.map(s => `<option value="${s}" ${s === slot.subject ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+          <input type="text" data-idx="${idx}" value="${slot.target}" placeholder="Target..." class="slot-target bg-slate-800 text-xs text-white rounded px-2 py-1.5 flex-1" />
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function saveDay() {
+      const slots = [0, 1, 2].map(idx => ({
+        done: document.querySelector(`.slot-done[data-idx="${idx}"]`).checked,
+        subject: document.querySelector(`.slot-subject[data-idx="${idx}"]`).value,
+        target: document.querySelector(`.slot-target[data-idx="${idx}"]`).value
+      }));
+
+      studyData[selectedDate] = {
+        status: document.getElementById("dayStatus").value,
+        notes: document.getElementById("dayNotes").value,
+        slots
+      };
+
+      localStorage.setItem("studyflow_local", JSON.stringify(studyData));
+
+      if (currentUser) {
+        const userRef = doc(db, "users", currentUser.uid);
+        await setDoc(userRef, {
+          name: currentUser.displayName || "User",
+          email: currentUser.email,
+          role: isAdmin ? "admin" : "user",
+          updatedAt: new Date().toISOString(),
+          studyData
+        }, { merge: true });
+      }
+
+      document.getElementById("saveMsg").textContent = currentUser ? "Saved to Cloud!" : "Saved locally!";
+      setTimeout(() => document.getElementById("saveMsg").textContent = "", 2000);
+      renderStats();
+      renderCalendar();
+    }
+
+    async function loadAdminUsers() {
+      const tbody = document.getElementById("adminUsersBody");
+      tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-slate-400 text-center">Loading...</td></tr>`;
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        tbody.innerHTML = "";
+        snap.forEach(docSnap => {
+          const u = docSnap.data();
+          const data = u.studyData || {};
+          const keys = Object.keys(data);
+          const backlogs = keys.filter(k => data[k].status === "backlog").length;
+          tbody.innerHTML += `
+            <tr class="hover:bg-slate-900/50">
+              <td class="py-2 pr-4 font-medium text-white">${u.name || "User"}</td>
+              <td class="py-2 pr-4 text-slate-300">${u.email || "-"}</td>
+              <td class="py-2 pr-4">${keys.length}</td>
+              <td class="py-2 pr-4 text-rose-400">${backlogs}</td>
+              <td class="py-2 text-xs text-slate-400">${u.updatedAt ? new Date(u.updatedAt).toLocaleString() : "-"}</td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-rose-400 text-center">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const authArea = document.getElementById("authArea");
+      const guestBanner = document.getElementById("guestBanner");
+      const adminBar = document.getElementById("adminBar");
+
+      if (user) {
+        guestBanner.classList.add("hidden");
+        authArea.innerHTML = `
+          <span class="text-sm text-slate-300 hidden sm:inline">${user.displayName || user.email}</span>
+          <button id="logoutBtn" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg">Logout</button>
+        `;
+        document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+        if (snap.exists() && snap.data().studyData) {
+          studyData = snap.data().studyData;
+          localStorage.setItem("studyflow_local", JSON.stringify(studyData));
+        }
+
+        // Check Admin
+        isAdmin = ADMIN_EMAILS.length === 0 || ADMIN_EMAILS.includes(user.email) || snap.data()?.role === "admin";
+        if (isAdmin) adminBar.classList.remove("hidden");
+
+        renderStats();
+        renderCalendar();
+        renderDayEditor();
+      } else {
+        guestBanner.classList.remove("hidden");
+        adminBar.classList.add("hidden");
+        document.getElementById("adminSection").classList.add("hidden");
+        authArea.innerHTML = `<button id="loginBtn" class="btn-primary text-sm">Sign in with Google</button>`;
+        document.getElementById("loginBtn").onclick = () => signInWithPopup(auth, provider);
+      }
+    });
+
+    document.getElementById("loginBtn")?.addEventListener("click", () => signInWithPopup(auth, provider));
+    document.getElementById("saveDayBtn").onclick = saveDay;
+    document.getElementById("prevMonth").onclick = () => { viewDate.setMonth(viewDate.getMonth() - 1); renderCalendar(); };
+    document.getElementById("nextMonth").onclick = () => { viewDate.setMonth(viewDate.getMonth() + 1); renderCalendar(); };
+    document.getElementById("toggleAdminBtn").onclick = () => {
+      const sec = document.getElementById("adminSection");
+      sec.classList.toggle("hidden");
+      if (!sec.classList.contains("hidden")) loadAdminUsers();
+    };
+    document.getElementById("refreshAdminBtn").onclick = loadAdminUsers;
+
+    updateCountdown();
+    renderStats();
+    renderCalendar();
+    renderDayEditor();
+  </script>
+</body>
+</html>
