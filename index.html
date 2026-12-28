@@ -3,195 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyFlow — Vision Calendar Tracker</title>
+  <title>StudyFlow — Smart Study & Vision Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
     body {
-      background: radial-gradient(circle at top, #131c31 0%, #070b14 55%, #05080f 100%);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: #060911;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 42%),
+        radial-gradient(at 85% 5%, rgba(129, 140, 248, 0.12) 0px, transparent 40%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
       color: #e2e8f0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
     }
-    .glass {
-      background: rgba(17, 25, 46, 0.82);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 16px;
+    .surface {
+      background: linear-gradient(180deg, rgba(17, 24, 42, 0.86) 0%, rgba(12, 18, 33, 0.82) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 20px 50px -25px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 18px;
+    }
+    .surface-soft {
+      background: rgba(9, 14, 26, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .surface-soft:hover {
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    .inp {
+      background: rgba(8, 12, 24, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .inp:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
     }
     .btn-primary {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #fff;
-      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 13.5px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      box-shadow: 0 8px 22px -6px rgba(37, 99, 235, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 26px -6px rgba(59, 130, 246, 0.8);
+    }
+    .btn-primary:active { transform: translateY(0px); }
+    .btn-admin {
+      background: linear-gradient(135deg, #9333ea 0%, #7c3aed 55%, #6366f1 100%);
+      color: #ffffff;
+      border-radius: 12px;
       padding: 9px 15px;
       font-weight: 600;
+      font-size: 12.5px;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.6);
+      transition: transform 0.16s ease, filter 0.16s ease;
+      cursor: pointer;
     }
+    .btn-admin:hover { transform: translateY(-1px); filter: brightness(1.08); }
     .btn-ghost {
-      background: rgba(30, 41, 59, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       color: #cbd5e1;
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn-danger {
+      background: rgba(127, 29, 29, 0.38);
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      color: #fca5a5;
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.15s ease;
+      cursor: pointer;
     }
-    .tab-active {
-      background: rgba(37, 99, 235, 0.28);
-      border-color: rgba(96, 165, 250, 0.65);
+    .btn-danger:hover {
+      background: rgba(185, 28, 28, 0.55);
       color: #fff;
     }
+    .nav-tab {
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: 0.18s ease;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: #e2e8f0; background: rgba(30, 41, 59, 0.5); }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(99, 102, 241, 0.18));
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.45);
+    }
+    .google-btn {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 10px 25px -8px rgba(255, 255, 255, 0.25);
+      transition: transform 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+    .google-btn:hover { background: #ffffff; transform: translateY(-1px); }
+    .cal-tile {
+      min-height: 62px;
+      padding: 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+    }
+    .cal-tile:hover { transform: translateY(-1px); }
   </style>
 </head>
-<body class="min-h-screen p-4 md:p-6">
+<body class="p-4 md:p-7">
 
   <!-- LOGIN GATE -->
-  <div id="authGate" class="min-h-[85vh] flex items-center justify-center">
-    <div class="glass max-w-md w-full p-7 text-center space-y-5">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium">
-        StudyFlow Cloud
+  <div id="authGate" class="min-h-[86vh] flex items-center justify-center">
+    <div class="surface max-w-md w-full p-8 text-center space-y-6">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
       </div>
-      <h1 class="text-3xl font-bold text-white">Apna Study Tracker</h1>
-      <p class="text-sm text-slate-400">
-        3-subject rotation, dynamic vision calendar, weighted hours progress aur cloud sync.
-      </p>
-      <button id="gateLoginBtn" class="btn-primary w-full text-sm">Continue with Google</button>
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/25 text-blue-300 text-[11px] font-semibold tracking-wide uppercase">
+          StudyFlow Workspace
+        </span>
+        <h1 class="text-3xl font-extrabold text-white tracking-tight">Smart Study Tracker</h1>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Personalized 3-subject rotation, weighted hours progress bar, and a dynamic vision calendar synced across your devices.
+        </p>
+      </div>
+
+      <button id="gateLoginBtn" class="google-btn w-full flex items-center justify-center gap-3">
+        <svg class="w-5 h-5" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="pt-1 flex items-center justify-center gap-4 text-[11px] text-slate-500">
+        <span>Cloud Sync</span>
+        <span>•</span>
+        <span>Persistent Session</span>
+        <span>•</span>
+        <span>Private Data</span>
+      </div>
       <p id="authError" class="text-xs text-rose-400 hidden"></p>
     </div>
   </div>
 
   <!-- ADMIN ROLE PICKER -->
-  <div id="roleModal" class="hidden min-h-[85vh] flex items-center justify-center">
-    <div class="glass max-w-md w-full p-7 text-center space-y-4">
-      <h2 class="text-2xl font-bold text-white">Kaise Login Karna Hai?</h2>
-      <p class="text-xs text-slate-400" id="roleNameLabel"></p>
+  <div id="roleModal" class="hidden min-h-[86vh] flex items-center justify-center">
+    <div class="surface max-w-md w-full p-8 text-center space-y-5">
+      <div class="mx-auto w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/35 flex items-center justify-center text-purple-300">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-white">Choose Workspace Mode</h2>
+        <p class="text-xs text-slate-400 mt-1" id="roleNameLabel"></p>
+      </div>
       <div class="grid grid-cols-1 gap-3 pt-2">
-        <button id="chooseAdminBtn" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold py-3 rounded-xl text-sm">
-          Login as Admin
-        </button>
-        <button id="chooseUserBtn" class="btn-primary text-sm py-3">
-          Login as User (My Tracker)
-        </button>
+        <button id="chooseAdminBtn" class="btn-admin py-3 text-sm">Open Admin Portal</button>
+        <button id="chooseUserBtn" class="btn-primary py-3 text-sm">Open My Study Tracker</button>
       </div>
     </div>
   </div>
 
   <!-- FIRST-TIME SETUP -->
   <div id="onboardingView" class="hidden max-w-4xl mx-auto space-y-5">
-    <div class="glass p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div class="surface p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h2 class="text-2xl font-bold text-white">First-Time Setup</h2>
-          <p class="text-xs text-slate-400">Order mein subjects daalo — upar ke 3 pehle active rahenge</p>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">Set Up Your Study Plan</h2>
+          <p class="text-xs text-slate-400 mt-1">Add your subjects in priority order — the top 3 become your active daily rotation.</p>
         </div>
-        <span id="onboardNameBadge" class="text-xs text-blue-300 bg-blue-950/60 px-3 py-1 rounded-full"></span>
+        <span id="onboardNameBadge" class="text-xs font-semibold text-blue-300 bg-blue-500/15 border border-blue-400/30 px-3.5 py-1.5 rounded-full"></span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-sm">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5 mb-6">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Your Name</label>
-          <input id="obName" placeholder="Enter your name" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Your Name</label>
+          <input id="obName" placeholder="Enter your name" class="inp w-full" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Course / Exam</label>
-          <input id="obCourse" placeholder="Course title" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Course / Exam</label>
+          <input id="obCourse" placeholder="Course or exam title" class="inp w-full" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Target Exam Date</label>
-          <input id="obTargetDate" type="date" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Target Exam Date</label>
+          <input id="obTargetDate" type="date" class="inp w-full" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Daily Target Hours</label>
-          <input id="obDailyHours" type="number" step="0.5" min="0.5" placeholder="Hrs / day" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Daily Target Hours</label>
+          <input id="obDailyHours" type="number" step="0.5" min="0.5" placeholder="e.g. 8" class="inp w-full" />
         </div>
       </div>
 
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-semibold text-white text-sm">Subjects (Priority Order)</h3>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-white text-sm">Subjects (Priority Order)</h3>
         <button id="obAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
       </div>
-      <div id="obSubjectsList" class="space-y-2.5 mb-5"></div>
+      <div id="obSubjectsList" class="space-y-2.5 mb-6"></div>
 
       <div class="flex justify-end">
-        <button id="obFinishBtn" class="btn-primary text-sm">Save & Start Tracker</button>
+        <button id="obFinishBtn" class="btn-primary px-6 py-3">Save &amp; Launch Tracker →</button>
       </div>
     </div>
   </div>
 
   <!-- MAIN APP -->
   <div id="appShell" class="hidden max-w-6xl mx-auto space-y-5">
-    <header class="glass p-4 md:px-5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-xl md:text-2xl font-bold text-white">StudyFlow</h1>
-          <span id="courseBadge" class="text-xs bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2.5 py-0.5 rounded-full"></span>
-          <span id="modeBadge" class="text-xs bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full">User Mode</span>
+
+    <!-- Header -->
+    <header class="surface p-4 md:px-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
         </div>
-        <p id="syncStatus" class="text-xs text-emerald-400 mt-0.5">Synced with Firestore</p>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg md:text-xl font-extrabold text-white tracking-tight">StudyFlow</h1>
+            <span id="courseBadge" class="text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/25 px-2.5 py-0.5 rounded-full"></span>
+            <span id="modeBadge" class="text-[11px] font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 px-2.5 py-0.5 rounded-full">User Mode</span>
+          </div>
+          <p class="text-[11px] text-emerald-400 flex items-center gap-1.5 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            <span id="syncStatus">Synced with Firestore</span>
+          </p>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="switchModeBtn" class="hidden bg-purple-600/90 hover:bg-purple-500 text-white text-xs px-3 py-2 rounded-lg font-semibold">
-          Switch to Admin
-        </button>
-        <span id="userPill" class="text-xs text-slate-300 bg-slate-900/80 border border-slate-700 px-3 py-2 rounded-lg"></span>
+        <button id="switchModeBtn" class="hidden btn-admin">Switch to Admin</button>
+        <span id="userPill" class="text-xs font-semibold text-slate-200 bg-slate-900/90 border border-slate-700/80 px-3.5 py-2 rounded-xl"></span>
         <button id="logoutBtn" class="btn-ghost">Logout</button>
       </div>
     </header>
 
-    <nav id="userNav" class="flex flex-wrap gap-2">
-      <button data-tab="dashboard" class="nav-tab tab-active btn-ghost">Standing & Queue</button>
-      <button data-tab="calendar" class="nav-tab btn-ghost">Vision Calendar</button>
-      <button data-tab="setup" class="nav-tab btn-ghost">My Setup</button>
+    <!-- Nav Pill Bar -->
+    <nav id="userNav" class="surface p-1.5 inline-flex flex-wrap gap-1.5">
+      <button data-tab="dashboard" class="nav-tab tab-active">Standing &amp; Queue</button>
+      <button data-tab="calendar" class="nav-tab">Vision Calendar</button>
+      <button data-tab="setup" class="nav-tab">My Setup</button>
     </nav>
 
     <!-- OVERALL PROGRESS -->
-    <section id="overallProgressWrap" class="glass p-5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+    <section id="overallProgressWrap" class="surface p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="font-semibold text-white text-sm">Overall Syllabus Progress</span>
-          <span id="overallHoursMeta" class="text-slate-400 ml-2">0 / 0 hrs</span>
+          <span class="font-bold text-white text-sm">Overall Syllabus Progress</span>
+          <span id="overallHoursMeta" class="text-xs text-slate-400 ml-2">0 / 0 hrs</span>
         </div>
-        <span id="overallProgressText" class="text-blue-300 font-bold text-sm">0%</span>
+        <span id="overallProgressText" class="text-lg font-extrabold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">0%</span>
       </div>
-      <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
-        <div id="overallProgressBar" class="h-3.5 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all" style="width:0%"></div>
+      <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
       </div>
-      <div class="flex flex-wrap justify-between text-[11px] text-slate-400">
-        <span id="overallLecMeta">0 / 0 lec</span>
-        <span id="activeQueueMeta">Active 3: --</span>
+      <div class="flex flex-wrap justify-between text-xs text-slate-400">
+        <span id="overallLecMeta">0 / 0 lectures</span>
+        <span id="activeQueueMeta" class="text-blue-300 font-medium">Active 3: --</span>
       </div>
     </section>
 
     <!-- TAB 1: DASHBOARD -->
     <section id="tab-dashboard" class="space-y-5">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="glass p-4">
-          <div class="text-xs text-slate-400">Hours Done</div>
-          <div id="statHrs" class="text-xl font-bold text-white mt-1">0 / 0 hrs</div>
-          <div id="statLeftHrs" class="text-xs text-emerald-400 mt-1">Left: 0 hrs</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Hours Done</div>
+          <div id="statHrs" class="text-xl font-extrabold text-white">0 / 0 hrs</div>
+          <div id="statLeftHrs" class="text-xs text-emerald-400 font-medium">Left: 0 hrs</div>
         </div>
-        <div class="glass p-4">
-          <div class="text-xs text-slate-400">Projected Finish</div>
-          <div id="statFinishDate" class="text-xl font-bold text-amber-300 mt-1">--</div>
-          <div id="statEta" class="text-xs text-slate-400 mt-1">ETA: --</div>
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Projected Finish</div>
+          <div id="statFinishDate" class="text-xl font-extrabold text-amber-300">--</div>
+          <div id="statEta" class="text-xs text-slate-400">ETA: --</div>
         </div>
-        <div class="glass p-4">
-          <div class="text-xs text-slate-400">Standing</div>
-          <div id="statStanding" class="text-xl font-bold text-white mt-1">On Track</div>
-          <div id="statStandingSub" class="text-xs text-slate-400 mt-1">0 hrs diff</div>
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Standing</div>
+          <div id="statStanding" class="text-xl font-extrabold text-white">On Track</div>
+          <div id="statStandingSub" class="text-xs text-slate-400">0 hrs diff</div>
         </div>
-        <div class="glass p-4">
-          <div class="text-xs text-slate-400">Backlog Days</div>
-          <div id="statBacklogDays" class="text-xl font-bold text-rose-400 mt-1">0</div>
-          <div id="statTarget" class="text-xs text-slate-400 mt-1">Target: --</div>
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Backlog Days</div>
+          <div id="statBacklogDays" class="text-xl font-extrabold text-rose-400">0</div>
+          <div id="statTarget" class="text-xs text-slate-400">Target: --</div>
         </div>
       </div>
 
-      <div class="glass p-5">
+      <div class="surface p-5 md:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="font-bold text-white">Subjects (Order = Rotation Queue)</h2>
-            <p class="text-xs text-slate-400">Up/Down se order badal sakta hai; pehle 3 subjects aaj ke rotation mein hain</p>
+            <h2 class="font-bold text-white text-base">Subjects &amp; Rotation Queue</h2>
+            <p class="text-xs text-slate-400">Use ↑ / ↓ to reorder; your top 3 incomplete subjects stay active daily.</p>
           </div>
-          <button id="exportJsonBtn" class="btn-ghost text-xs">Export JSON</button>
+          <button id="exportJsonBtn" class="btn-ghost text-xs">Export JSON Backup</button>
         </div>
         <div id="subjectList" class="space-y-3"></div>
       </div>
@@ -199,101 +357,106 @@
 
     <!-- TAB 2: VISION CALENDAR -->
     <section id="tab-calendar" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-7 glass p-5">
-        <div class="flex items-center justify-between mb-3">
-          <button id="prevMonth" class="btn-ghost">&lt;</button>
-          <h2 id="monthLabel" class="font-bold text-white"></h2>
-          <button id="nextMonth" class="btn-ghost">&gt;</button>
+      <div class="lg:col-span-7 surface p-5">
+        <div class="flex items-center justify-between mb-4">
+          <button id="prevMonth" class="btn-ghost px-3 py-1.5">&larr;</button>
+          <h2 id="monthLabel" class="font-bold text-white text-base"></h2>
+          <button id="nextMonth" class="btn-ghost px-3 py-1.5">&rarr;</button>
         </div>
 
-        <div class="flex flex-wrap gap-3 text-[11px] text-slate-300 mb-3">
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-300 mb-3.5">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/35 border border-emerald-400 inline-block"></span>Perfect</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500/35 border border-orange-400 inline-block"></span>Thoda sahi</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-400/35 border border-yellow-300 inline-block"></span>Kharab</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500/35 border border-orange-400 inline-block"></span>Partial</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-400/35 border border-yellow-300 inline-block"></span>Missed</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-white/80 inline-block"></span>Sunday Off</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-slate-700 inline-block"></span>Vision / Future</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-slate-700 inline-block"></span>Vision</span>
         </div>
 
-        <div class="grid grid-cols-7 gap-1 text-center text-xs text-slate-400 mb-2">
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
           <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
         </div>
         <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
       </div>
 
-      <div class="lg:col-span-5 glass p-5 space-y-4">
+      <div class="lg:col-span-5 surface p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-white">Day Log: <span id="selectedDateLabel" class="text-blue-400"></span></h2>
-            <p id="selectedDayMeta" class="text-xs text-slate-400"></p>
+            <h2 class="font-bold text-white text-base">Day Log: <span id="selectedDateLabel" class="text-blue-400"></span></h2>
+            <p id="selectedDayMeta" class="text-xs text-slate-400 mt-0.5"></p>
           </div>
-          <button id="markAllDoneBtn" class="btn-ghost text-xs">All Done</button>
+          <button id="markAllDoneBtn" class="btn-ghost text-xs">Mark All Done</button>
         </div>
 
         <div id="dailySubjectLogs" class="space-y-2.5"></div>
 
-        <textarea id="dayNotes" rows="2" placeholder="Aaj ka note / Sunday extra work..."
-          class="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm text-white"></textarea>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Notes</label>
+          <textarea id="dayNotes" rows="2" placeholder="Revision notes or Sunday extra work..." class="inp w-full"></textarea>
+        </div>
 
-        <div class="flex items-center justify-between">
-          <span id="dayMsg" class="text-xs text-emerald-400"></span>
-          <button id="saveDayBtn" class="btn-primary text-sm">Save & Recalculate Vision</button>
+        <div class="flex items-center justify-between pt-1">
+          <span id="dayMsg" class="text-xs font-semibold text-emerald-400"></span>
+          <button id="saveDayBtn" class="btn-primary text-sm">Save &amp; Update Vision</button>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: SETUP -->
     <section id="tab-setup" class="hidden space-y-5">
-      <div class="glass p-5 space-y-4">
-        <h2 class="font-bold text-white">Profile & Timeline</h2>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+      <div class="surface p-6 space-y-5">
+        <h2 class="font-bold text-white text-base">Profile &amp; Timeline</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Your Name</label>
-            <input id="cfgName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Your Name</label>
+            <input id="cfgName" class="inp w-full" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Course</label>
-            <input id="cfgCourse" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Course</label>
+            <input id="cfgCourse" class="inp w-full" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Target Exam Date</label>
-            <input id="cfgTargetDate" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Target Exam Date</label>
+            <input id="cfgTargetDate" type="date" class="inp w-full" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Daily Target Hours</label>
-            <input id="cfgDailyHours" type="number" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Daily Target Hours</label>
+            <input id="cfgDailyHours" type="number" step="0.5" class="inp w-full" />
           </div>
         </div>
 
         <div class="flex items-center justify-between pt-2">
-          <h3 class="font-semibold text-white text-sm">Subjects (Priority Order)</h3>
+          <h3 class="font-bold text-white text-sm">Subjects (Priority Order)</h3>
           <button id="cfgAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
         </div>
-        <div id="cfgSubjectsList" class="space-y-2"></div>
+        <div id="cfgSubjectsList" class="space-y-2.5"></div>
 
         <div class="flex items-center justify-end gap-3 pt-2">
-          <span id="cfgMsg" class="text-xs text-emerald-400"></span>
-          <button id="cfgSaveBtn" class="btn-primary text-sm">Save Changes</button>
+          <span id="cfgMsg" class="text-xs font-semibold text-emerald-400"></span>
+          <button id="cfgSaveBtn" class="btn-primary text-sm px-6">Save Changes</button>
         </div>
       </div>
     </section>
 
     <!-- ADMIN PORTAL -->
-    <section id="tab-admin" class="hidden glass p-5">
+    <section id="tab-admin" class="hidden surface p-6">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-purple-300">Admin Portal — All Users</h2>
+        <div>
+          <h2 class="text-lg font-extrabold text-purple-300">Admin Portal</h2>
+          <p class="text-xs text-slate-400">Overview of all synced student plans</p>
+        </div>
         <button id="refreshAdminBtn" class="btn-ghost text-xs">Refresh</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-400 border-b border-slate-700">
+          <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700/80">
             <tr>
-              <th class="py-2 pr-3">Name</th>
-              <th class="py-2 pr-3">Course</th>
-              <th class="py-2 pr-3">Hours Progress</th>
-              <th class="py-2">Updated</th>
+              <th class="py-2.5 pr-4">Name</th>
+              <th class="py-2.5 pr-4">Course</th>
+              <th class="py-2.5 pr-4">Hours Progress</th>
+              <th class="py-2.5">Last Updated</th>
             </tr>
           </thead>
-          <tbody id="adminBody" class="divide-y divide-slate-800"></tbody>
+          <tbody id="adminBody" class="divide-y divide-slate-800/80"></tbody>
         </table>
       </div>
     </section>
@@ -336,10 +499,7 @@
     let selectedDate = toDateKey(new Date());
 
     function toDateKey(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function calcSubjectMetrics(sub) {
@@ -379,21 +539,21 @@
     function renderSubjectEditor(containerId, arr, onChange) {
       const box = document.getElementById(containerId);
       box.innerHTML = arr.map((s, i) => `
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-950/60 border border-slate-800 p-3 rounded-xl text-xs">
+        <div class="surface-soft p-3.5 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">#${i + 1} Subject</div>
-            <input value="${s.name || ""}" placeholder="Subject name" data-i="${i}" data-f="name" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">#${i + 1} Subject</div>
+            <input value="${s.name || ""}" placeholder="Subject name" data-i="${i}" data-f="name" class="sub-f inp w-full" />
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">Total Lectures</div>
-            <input type="number" value="${s.totalLectures ?? ""}" placeholder="e.g. 60" data-i="${i}" data-f="totalLectures" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Total Lectures</div>
+            <input type="number" value="${s.totalLectures ?? ""}" placeholder="e.g. 60" data-i="${i}" data-f="totalLectures" class="sub-f inp w-full" />
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">Total Hours</div>
-            <input type="number" step="0.5" value="${s.totalHours ?? ""}" placeholder="e.g. 120" data-i="${i}" data-f="totalHours" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Total Hours</div>
+            <input type="number" step="0.5" value="${s.totalHours ?? ""}" placeholder="e.g. 120" data-i="${i}" data-f="totalHours" class="sub-f inp w-full" />
           </div>
           <div class="flex items-end">
-            ${arr.length > 1 ? `<button data-i="${i}" class="sub-rm w-full bg-rose-950 text-rose-300 py-1.5 rounded">Remove</button>` : ""}
+            ${arr.length > 1 ? `<button data-i="${i}" class="sub-rm btn-danger w-full">Remove</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -533,7 +693,7 @@
       document.getElementById("overallProgressText").textContent = `${pct}%`;
       document.getElementById("overallHoursMeta").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
       document.getElementById("overallProgressBar").style.width = `${Math.min(100, pct)}%`;
-      document.getElementById("overallLecMeta").textContent = `${doneLec} / ${totalLec} lec`;
+      document.getElementById("overallLecMeta").textContent = `${doneLec} / ${totalLec} lectures`;
       document.getElementById("activeQueueMeta").textContent = `Active 3: ${active3.map(s => s.name).join(" • ") || "All Done"}`;
 
       document.getElementById("statHrs").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
@@ -548,10 +708,10 @@
       const diffHrs = doneHrs - Math.min(totalHrs, daysPassed * dailyGoal);
       const st = document.getElementById("statStanding");
       const stSub = document.getElementById("statStandingSub");
-      if (dailyGoal <= 0) { st.textContent = "--"; stSub.textContent = "Set daily goal"; }
-      else if (diffHrs > 0.5) { st.textContent = "Ahead"; st.className = "text-xl font-bold text-emerald-400 mt-1"; stSub.textContent = `+${diffHrs.toFixed(1)} hrs`; }
-      else if (diffHrs < -0.5) { st.textContent = "Backlog"; st.className = "text-xl font-bold text-rose-400 mt-1"; stSub.textContent = `${Math.abs(diffHrs).toFixed(1)} hrs behind`; }
-      else { st.textContent = "On Track"; st.className = "text-xl font-bold text-blue-400 mt-1"; stSub.textContent = "Exact pace"; }
+      if (dailyGoal <= 0) { st.textContent = "--"; st.className = "text-xl font-extrabold text-white"; stSub.textContent = "Set daily goal"; }
+      else if (diffHrs > 0.5) { st.textContent = "Ahead"; st.className = "text-xl font-extrabold text-emerald-400"; stSub.textContent = `+${diffHrs.toFixed(1)} hrs`; }
+      else if (diffHrs < -0.5) { st.textContent = "Backlog"; st.className = "text-xl font-extrabold text-rose-400"; stSub.textContent = `${Math.abs(diffHrs).toFixed(1)} hrs behind`; }
+      else { st.textContent = "On Track"; st.className = "text-xl font-extrabold text-blue-400"; stSub.textContent = "Exact pace"; }
 
       const backlogDays = Object.values(state.logs || {}).filter(l => l.dayColor === "yellow").length;
       document.getElementById("statBacklogDays").textContent = backlogDays;
@@ -562,21 +722,21 @@
         const isActive = active3.some(a => a.id === s.id);
         const finish = vision.finishDates[s.id];
         return `
-          <div class="p-3.5 rounded-xl bg-slate-950/60 border ${isActive ? "border-blue-500/60" : "border-slate-800/90"} space-y-2">
+          <div class="surface-soft p-4 ${isActive ? "border-blue-500/50 bg-blue-950/15" : ""} space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <div>
-                <span class="text-xs px-2 py-0.5 rounded ${isActive ? "bg-blue-600/30 text-blue-200" : "bg-slate-800 text-slate-400"} mr-1.5">#${idx + 1}</span>
-                <span class="font-semibold text-white">${s.name}</span>
-                <span class="text-[11px] text-slate-400 ml-2">Avg ${m.avgHrs.toFixed(2)}h/lec${finish ? ` • Est end: ${finish}` : ""}</span>
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isActive ? "bg-blue-500/25 text-blue-200 border border-blue-400/35" : "bg-slate-800 text-slate-400"}">#${idx + 1}</span>
+                <span class="font-bold text-white">${s.name}</span>
+                <span class="text-[11px] text-slate-400">Avg ${m.avgHrs.toFixed(2)}h/lec${finish ? ` • Est: ${finish}` : ""}</span>
               </div>
               <div class="flex items-center gap-1.5 text-xs">
-                <span class="text-slate-300 mr-1">${m.doneLec}/${m.totalLec} (${m.pct}%)</span>
-                <button data-i="${idx}" data-dir="-1" class="mv bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded">↑</button>
-                <button data-i="${idx}" data-dir="1" class="mv bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded">↓</button>
+                <span class="text-slate-200 font-semibold mr-1.5">${m.doneLec}/${m.totalLec} (${m.pct}%)</span>
+                <button data-i="${idx}" data-dir="-1" class="mv btn-ghost px-2.5 py-1 text-xs">↑</button>
+                <button data-i="${idx}" data-dir="1" class="mv btn-ghost px-2.5 py-1 text-xs">↓</button>
               </div>
             </div>
-            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-2.5 bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" style="width:${Math.min(100, m.pct)}%"></div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full transition-all" style="width:${Math.min(100, m.pct)}%"></div>
             </div>
           </div>
         `;
@@ -609,18 +769,18 @@
         const log = state.logs?.[key];
         const hasLog = log && Object.values(log.statuses || {}).some(v => v && v !== "none");
 
-        let cls = "border-slate-800 bg-slate-950/50 text-slate-300";
-        if (isSunday && !hasLog) cls = "border-white/80 bg-slate-900/60 text-slate-200";
-        else if (log?.dayColor === "green") cls = "border-emerald-400 bg-emerald-500/25 text-emerald-100";
-        else if (log?.dayColor === "orange") cls = "border-orange-400 bg-orange-500/25 text-orange-100";
-        else if (log?.dayColor === "yellow") cls = "border-yellow-300 bg-yellow-400/25 text-yellow-100";
+        let cls = "border border-slate-800/90 bg-slate-950/60 text-slate-300";
+        if (isSunday && !hasLog) cls = "border border-white/80 bg-slate-900/65 text-white";
+        else if (log?.dayColor === "green") cls = "border border-emerald-400 bg-emerald-500/20 text-emerald-100";
+        else if (log?.dayColor === "orange") cls = "border border-orange-400 bg-orange-500/20 text-orange-100";
+        else if (log?.dayColor === "yellow") cls = "border border-yellow-300 bg-yellow-400/20 text-yellow-100";
 
         const isSel = key === selectedDate ? "ring-2 ring-blue-400" : "";
         const visionLabels = vision.map.get(key) || [];
         const subLine = hasLog ? (log.dayColor || "logged") : (isSunday ? "OFF" : visionLabels.slice(0, 2).join(", "));
 
         const btn = document.createElement("button");
-        btn.className = `min-h-[58px] p-1 rounded-lg text-[11px] flex flex-col items-start justify-between border ${cls} ${isSel}`;
+        btn.className = `cal-tile text-[11px] ${cls} ${isSel}`;
         btn.innerHTML = `<span class="font-bold">${d}</span><span class="text-[9px] leading-tight opacity-85 truncate w-full text-left">${subLine || ""}</span>`;
         btn.onclick = () => { selectedDate = key; renderCalendar(); renderDayLog(); };
         grid.appendChild(btn);
@@ -631,7 +791,7 @@
       document.getElementById("selectedDateLabel").textContent = selectedDate;
       const dObj = new Date(selectedDate + "T00:00:00");
       const isSunday = dObj.getDay() === 0;
-      document.getElementById("selectedDayMeta").textContent = isSunday ? "Sunday (Off day — log karo toh color update hoga)" : "Active 3 subjects ka status update karo";
+      document.getElementById("selectedDayMeta").textContent = isSunday ? "Sunday (Off — logging turns it Green/Orange)" : "Update your active 3 subjects for this day";
 
       const active3 = getActiveThreeSubjects();
       const pool = active3.length ? active3 : (state.subjects || []).slice(0, 3);
@@ -641,9 +801,9 @@
       document.getElementById("dailySubjectLogs").innerHTML = pool.map(s => {
         const cur = log.statuses?.[s.id] || "none";
         return `
-          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div class="surface-soft p-3 flex items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-white truncate">${s.name}</span>
-            <select data-id="${s.id}" class="sub-status bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+            <select data-id="${s.id}" class="sub-status inp py-1.5 text-xs">
               <option value="none" ${cur === "none" ? "selected" : ""}>Not marked</option>
               <option value="done" ${cur === "done" ? "selected" : ""}>Done (1 lec)</option>
               <option value="half" ${cur === "half" ? "selected" : ""}>Half (0.5 lec)</option>
@@ -722,7 +882,7 @@
     async function loadAdmin() {
       if (!isAdminUser) return;
       const body = document.getElementById("adminBody");
-      body.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">Loading...</td></tr>`;
+      body.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Loading...</td></tr>`;
       const snap = await getDocs(collection(db, "users"));
       body.innerHTML = "";
       snap.forEach(d => {
@@ -732,11 +892,11 @@
         subs.forEach(s => { const m = calcSubjectMetrics(s); total += m.totalHrs; done += m.doneHrs; });
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         body.innerHTML += `
-          <tr>
-            <td class="py-2 pr-3 font-medium text-white">${u.state?.displayName || "Student"}</td>
-            <td class="py-2 pr-3 text-slate-300">${u.state?.course || "-"}</td>
-            <td class="py-2 pr-3 text-blue-400">${done.toFixed(1)} / ${total.toFixed(1)} hrs (${pct}%)</td>
-            <td class="py-2 text-xs text-slate-400">${u.updatedAt ? new Date(u.updatedAt).toLocaleString() : "-"}</td>
+          <tr class="hover:bg-slate-800/35 transition-colors">
+            <td class="py-3 pr-4 font-semibold text-white">${u.state?.displayName || "Student"}</td>
+            <td class="py-3 pr-4 text-slate-300">${u.state?.course || "-"}</td>
+            <td class="py-3 pr-4 text-blue-400 font-medium">${done.toFixed(1)} / ${total.toFixed(1)} hrs (${pct}%)</td>
+            <td class="py-3 text-xs text-slate-400">${u.updatedAt ? new Date(u.updatedAt).toLocaleString() : "-"}</td>
           </tr>
         `;
       });
