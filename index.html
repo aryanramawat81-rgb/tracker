@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyFlow — Smart Study Tracker</title>
+  <title>StudyFlow — Vision Calendar Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root { color-scheme: dark; }
@@ -13,35 +13,31 @@
       font-family: Inter, system-ui, -apple-system, sans-serif;
     }
     .glass {
-      background: rgba(17, 25, 46, 0.8);
+      background: rgba(17, 25, 46, 0.82);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.15);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 16px;
     }
     .btn-primary {
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: #fff;
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       font-weight: 600;
-      transition: 0.15s;
     }
-    .btn-primary:hover { filter: brightness(1.08); }
     .btn-ghost {
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.16);
       color: #cbd5e1;
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 13px;
     }
-    .btn-ghost:hover { background: rgba(51, 65, 85, 0.85); }
     .tab-active {
       background: rgba(37, 99, 235, 0.28);
       border-color: rgba(96, 165, 250, 0.65);
       color: #fff;
     }
-    .dot { width: 7px; height: 7px; border-radius: 9999px; display: inline-block; }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-6">
@@ -54,7 +50,7 @@
       </div>
       <h1 class="text-3xl font-bold text-white">Apna Study Tracker</h1>
       <p class="text-sm text-slate-400">
-        Har student ka alag setup, weighted hours progress bar aur calendar sync. Session saved rahega.
+        3-subject rotation, dynamic vision calendar, weighted hours progress aur cloud sync.
       </p>
       <button id="gateLoginBtn" class="btn-primary w-full text-sm">Continue with Google</button>
       <p id="authError" class="text-xs text-rose-400 hidden"></p>
@@ -83,7 +79,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-2xl font-bold text-white">First-Time Setup</h2>
-          <p class="text-xs text-slate-400">Apna naam aur subjects fill karo, avg hours/lecture apne aap nikalega</p>
+          <p class="text-xs text-slate-400">Order mein subjects daalo — upar ke 3 pehle active rahenge</p>
         </div>
         <span id="onboardNameBadge" class="text-xs text-blue-300 bg-blue-950/60 px-3 py-1 rounded-full"></span>
       </div>
@@ -95,7 +91,7 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Course / Exam</label>
-          <input id="obCourse" placeholder="Course or exam title" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <input id="obCourse" placeholder="Course title" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Target Exam Date</label>
@@ -108,7 +104,7 @@
       </div>
 
       <div class="flex items-center justify-between mb-2">
-        <h3 class="font-semibold text-white text-sm">Subjects (Total Lectures & Total Hours)</h3>
+        <h3 class="font-semibold text-white text-sm">Subjects (Priority Order)</h3>
         <button id="obAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
       </div>
       <div id="obSubjectsList" class="space-y-2.5 mb-5"></div>
@@ -141,12 +137,12 @@
     </header>
 
     <nav id="userNav" class="flex flex-wrap gap-2">
-      <button data-tab="dashboard" class="nav-tab tab-active btn-ghost">Standing & Progress</button>
-      <button data-tab="calendar" class="nav-tab btn-ghost">Calendar & Log</button>
+      <button data-tab="dashboard" class="nav-tab tab-active btn-ghost">Standing & Queue</button>
+      <button data-tab="calendar" class="nav-tab btn-ghost">Vision Calendar</button>
       <button data-tab="setup" class="nav-tab btn-ghost">My Setup</button>
     </nav>
 
-    <!-- OVERALL PROGRESS BAR -->
+    <!-- OVERALL PROGRESS -->
     <section id="overallProgressWrap" class="glass p-5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
@@ -156,11 +152,11 @@
         <span id="overallProgressText" class="text-blue-300 font-bold text-sm">0%</span>
       </div>
       <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
-        <div id="overallProgressBar" class="h-3.5 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+        <div id="overallProgressBar" class="h-3.5 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all" style="width:0%"></div>
       </div>
       <div class="flex flex-wrap justify-between text-[11px] text-slate-400">
-        <span id="overallLecMeta">0 / 0 lectures done</span>
-        <span id="overallLeftMeta">Remaining: 0 hrs</span>
+        <span id="overallLecMeta">0 / 0 lec</span>
+        <span id="activeQueueMeta">Active 3: --</span>
       </div>
     </section>
 
@@ -173,69 +169,74 @@
           <div id="statLeftHrs" class="text-xs text-emerald-400 mt-1">Left: 0 hrs</div>
         </div>
         <div class="glass p-4">
-          <div class="text-xs text-slate-400">Syllabus ETA</div>
-          <div id="statEta" class="text-xl font-bold text-amber-300 mt-1">--</div>
-          <div id="statPace" class="text-xs text-slate-400 mt-1">Goal: 0h/day</div>
+          <div class="text-xs text-slate-400">Projected Finish</div>
+          <div id="statFinishDate" class="text-xl font-bold text-amber-300 mt-1">--</div>
+          <div id="statEta" class="text-xs text-slate-400 mt-1">ETA: --</div>
         </div>
         <div class="glass p-4">
-          <div class="text-xs text-slate-400">Kaha Stand Karta Hu</div>
+          <div class="text-xs text-slate-400">Standing</div>
           <div id="statStanding" class="text-xl font-bold text-white mt-1">On Track</div>
           <div id="statStandingSub" class="text-xs text-slate-400 mt-1">0 hrs diff</div>
         </div>
         <div class="glass p-4">
-          <div class="text-xs text-slate-400">Days Left</div>
-          <div id="statDaysLeft" class="text-xl font-bold text-blue-400 mt-1">--</div>
+          <div class="text-xs text-slate-400">Backlog Days</div>
+          <div id="statBacklogDays" class="text-xl font-bold text-rose-400 mt-1">0</div>
           <div id="statTarget" class="text-xs text-slate-400 mt-1">Target: --</div>
         </div>
       </div>
 
       <div class="glass p-5">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="font-bold text-white">Subject-wise Progress</h2>
-            <p class="text-xs text-slate-400">Har subject ka avg hrs/lec, overall share % aur completion bar</p>
+            <h2 class="font-bold text-white">Subjects (Order = Rotation Queue)</h2>
+            <p class="text-xs text-slate-400">Up/Down se order badal sakta hai; pehle 3 subjects aaj ke rotation mein hain</p>
           </div>
           <button id="exportJsonBtn" class="btn-ghost text-xs">Export JSON</button>
         </div>
         <div id="subjectList" class="space-y-3"></div>
       </div>
-
-      <div class="glass p-5">
-        <h2 class="font-bold text-white mb-3">Daily Timetable</h2>
-        <div id="timetableGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
-      </div>
     </section>
 
-    <!-- TAB 2: CALENDAR -->
+    <!-- TAB 2: VISION CALENDAR -->
     <section id="tab-calendar" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-5 glass p-5">
-        <div class="flex items-center justify-between mb-4">
+      <div class="lg:col-span-7 glass p-5">
+        <div class="flex items-center justify-between mb-3">
           <button id="prevMonth" class="btn-ghost">&lt;</button>
           <h2 id="monthLabel" class="font-bold text-white"></h2>
           <button id="nextMonth" class="btn-ghost">&gt;</button>
         </div>
+
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-300 mb-3">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/35 border border-emerald-400 inline-block"></span>Perfect</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500/35 border border-orange-400 inline-block"></span>Thoda sahi</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-400/35 border border-yellow-300 inline-block"></span>Kharab</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-white/80 inline-block"></span>Sunday Off</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-slate-700 inline-block"></span>Vision / Future</span>
+        </div>
+
         <div class="grid grid-cols-7 gap-1 text-center text-xs text-slate-400 mb-2">
           <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
         </div>
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
       </div>
 
-      <div class="lg:col-span-7 glass p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 class="font-bold text-white">Log: <span id="selectedDateLabel" class="text-blue-400"></span></h2>
-          <select id="dayStatus" class="bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-1.5 text-white">
-            <option value="none">Pending</option>
-            <option value="done">On Track / Done</option>
-            <option value="ahead">Ahead</option>
-            <option value="backlog">Backlog</option>
-          </select>
+      <div class="lg:col-span-5 glass p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-white">Day Log: <span id="selectedDateLabel" class="text-blue-400"></span></h2>
+            <p id="selectedDayMeta" class="text-xs text-slate-400"></p>
+          </div>
+          <button id="markAllDoneBtn" class="btn-ghost text-xs">All Done</button>
         </div>
-        <div id="dailyChecks" class="space-y-2 mb-4"></div>
-        <textarea id="dayNotes" rows="2" placeholder="Daily revision / backlog note..."
-          class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-white mb-3"></textarea>
+
+        <div id="dailySubjectLogs" class="space-y-2.5"></div>
+
+        <textarea id="dayNotes" rows="2" placeholder="Aaj ka note / Sunday extra work..."
+          class="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm text-white"></textarea>
+
         <div class="flex items-center justify-between">
           <span id="dayMsg" class="text-xs text-emerald-400"></span>
-          <button id="saveDayBtn" class="btn-primary text-sm">Save Day</button>
+          <button id="saveDayBtn" class="btn-primary text-sm">Save & Recalculate Vision</button>
         </div>
       </div>
     </section>
@@ -247,11 +248,11 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Your Name</label>
-            <input id="cfgName" placeholder="Your name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <input id="cfgName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Course</label>
-            <input id="cfgCourse" placeholder="Course name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <input id="cfgCourse" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Target Exam Date</label>
@@ -259,21 +260,15 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Daily Target Hours</label>
-            <input id="cfgDailyHours" type="number" step="0.5" placeholder="Daily hours" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            <input id="cfgDailyHours" type="number" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
           </div>
         </div>
 
         <div class="flex items-center justify-between pt-2">
-          <h3 class="font-semibold text-white text-sm">Subjects (Total Lectures & Total Hours)</h3>
+          <h3 class="font-semibold text-white text-sm">Subjects (Priority Order)</h3>
           <button id="cfgAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
         </div>
         <div id="cfgSubjectsList" class="space-y-2"></div>
-
-        <div class="flex items-center justify-between pt-2">
-          <h3 class="font-semibold text-white text-sm">Timetable Slots</h3>
-          <button id="cfgAddSlotBtn" class="btn-ghost text-xs">+ Add Slot</button>
-        </div>
-        <div id="cfgSlotsList" class="space-y-2"></div>
 
         <div class="flex items-center justify-end gap-3 pt-2">
           <span id="cfgMsg" class="text-xs text-emerald-400"></span>
@@ -336,34 +331,35 @@
     let isAdminUser = false;
     let activeMode = "user";
     let state = null;
-    let draftSubjects = [
-      { id: "s1", name: "", totalLectures: "", completedLectures: 0, totalHours: "" }
-    ];
+    let draftSubjects = [{ id: "s1", name: "", totalLectures: "", completedLectures: 0, totalHours: "" }];
     let viewDate = new Date();
-    let selectedDate = new Date().toISOString().split("T")[0];
+    let selectedDate = toDateKey(new Date());
+
+    function toDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
 
     function calcSubjectMetrics(sub) {
       const totalLec = Number(sub.totalLectures || 0);
-      const doneLec = Math.min(totalLec || Number.MAX_SAFE_INTEGER, Number(sub.completedLectures || 0));
+      const doneLec = Math.max(0, Math.min(totalLec || Number.MAX_SAFE_INTEGER, Number(sub.completedLectures || 0)));
       const totalHrs = Number(sub.totalHours || 0);
       const avgHrs = totalLec > 0 ? totalHrs / totalLec : 0;
       const doneHrs = totalLec > 0 ? Math.min(totalHrs, doneLec * avgHrs) : 0;
       const leftHrs = Math.max(0, totalHrs - doneHrs);
+      const leftLec = Math.max(0, totalLec - doneLec);
       const pct = totalHrs > 0 ? Math.round((doneHrs / totalHrs) * 100) : (totalLec > 0 ? Math.round((doneLec / totalLec) * 100) : 0);
-      return { totalLec, doneLec, totalHrs, avgHrs, doneHrs, leftHrs, pct };
+      return { totalLec, doneLec, leftLec, totalHrs, avgHrs, doneHrs, leftHrs, pct };
     }
 
-    function defaultTimetable() {
-      return [
-        { time: "Morning Slot", task: "Study Block" },
-        { time: "Evening Slot", task: "Practice & Revision" }
-      ];
+    function getActiveThreeSubjects() {
+      return (state.subjects || []).filter(s => calcSubjectMetrics(s).leftLec > 0).slice(0, 3);
     }
 
     function hideAllViews() {
-      ["authGate", "roleModal", "onboardingView", "appShell"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
+      ["authGate", "roleModal", "onboardingView", "appShell"].forEach(id => document.getElementById(id).classList.add("hidden"));
     }
 
     async function persistState(statusText = "Synced with Firestore") {
@@ -385,7 +381,7 @@
       box.innerHTML = arr.map((s, i) => `
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-950/60 border border-slate-800 p-3 rounded-xl text-xs">
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">Subject</div>
+            <div class="text-[10px] text-slate-400 mb-1">#${i + 1} Subject</div>
             <input value="${s.name || ""}" placeholder="Subject name" data-i="${i}" data-f="name" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
@@ -406,10 +402,7 @@
         const f = inp.dataset.f;
         arr[inp.dataset.i][f] = ["totalLectures", "totalHours"].includes(f) ? Number(inp.value || 0) : inp.value;
       });
-      box.querySelectorAll(".sub-rm").forEach(b => b.onclick = () => {
-        arr.splice(Number(b.dataset.i), 1);
-        onChange();
-      });
+      box.querySelectorAll(".sub-rm").forEach(b => b.onclick = () => { arr.splice(Number(b.dataset.i), 1); onChange(); });
     }
 
     document.getElementById("obAddSubBtn").onclick = () => {
@@ -423,7 +416,7 @@
         displayName,
         course: document.getElementById("obCourse").value.trim() || "Study Plan",
         targetDate: document.getElementById("obTargetDate").value || "",
-        startDate: new Date().toISOString().split("T")[0],
+        startDate: toDateKey(new Date()),
         dailyHours: Number(document.getElementById("obDailyHours").value || 0),
         subjects: draftSubjects.filter(s => (s.name || "").trim()).map(s => ({
           id: s.id,
@@ -432,7 +425,6 @@
           completedLectures: Number(s.completedLectures || 0),
           totalHours: Number(s.totalHours || 0)
         })),
-        timetable: defaultTimetable(),
         logs: {}
       };
       await persistState("Created & Synced");
@@ -443,8 +435,7 @@
       activeMode = mode;
       hideAllViews();
       document.getElementById("appShell").classList.remove("hidden");
-      const displayName = state?.displayName || "Student";
-      document.getElementById("userPill").textContent = displayName;
+      document.getElementById("userPill").textContent = state?.displayName || "Student";
       document.getElementById("courseBadge").textContent = state?.course || "Study Plan";
 
       const switchBtn = document.getElementById("switchModeBtn");
@@ -471,138 +462,133 @@
 
     document.getElementById("chooseAdminBtn").onclick = () => enterMode("admin");
     document.getElementById("chooseUserBtn").onclick = () => checkSetupAndEnterUser();
-    document.getElementById("switchModeBtn").onclick = () => {
-      if (activeMode === "admin") checkSetupAndEnterUser();
-      else enterMode("admin");
-    };
+    document.getElementById("switchModeBtn").onclick = () => activeMode === "admin" ? checkSetupAndEnterUser() : enterMode("admin");
 
     function checkSetupAndEnterUser() {
       if (state?.subjects?.length) enterMode("user");
       else {
         hideAllViews();
         document.getElementById("onboardingView").classList.remove("hidden");
-        const initialName = state?.displayName || "Student";
         document.getElementById("obName").value = state?.displayName || "";
-        document.getElementById("onboardNameBadge").textContent = initialName;
+        document.getElementById("onboardNameBadge").textContent = state?.displayName || "Student";
         renderSubjectEditor("obSubjectsList", draftSubjects, () => {});
       }
     }
 
-    document.querySelectorAll(".nav-tab").forEach(btn => {
-      btn.onclick = () => switchTab(btn.dataset.tab);
-    });
+    document.querySelectorAll(".nav-tab").forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
     function switchTab(tab) {
-      ["dashboard", "calendar", "setup"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-      });
+      ["dashboard", "calendar", "setup"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab));
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("tab-active", b.dataset.tab === tab));
       if (tab === "dashboard") renderDashboard();
       if (tab === "calendar") { renderCalendar(); renderDayLog(); }
       if (tab === "setup") renderSetup();
     }
 
+    function computeVisionSchedule() {
+      const sim = (state.subjects || []).map(s => ({ ...s, remLec: calcSubjectMetrics(s).leftLec, avgHrs: calcSubjectMetrics(s).avgHrs }));
+      const dailyHrs = Math.max(0.5, Number(state.dailyHours || 6));
+      const map = new Map();
+      const finishDates = {};
+      const cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+
+      for (let i = 0; i < 730; i++) {
+        const key = toDateKey(cursor);
+        const isSunday = cursor.getDay() === 0;
+        const active = sim.filter(s => s.remLec > 0).slice(0, 3);
+        if (!active.length) break;
+
+        if (!isSunday) {
+          let budget = dailyHrs;
+          const labels = [];
+          for (const s of active) {
+            const stepHrs = s.avgHrs > 0 ? s.avgHrs : 1.5;
+            if (budget >= stepHrs * 0.6 || labels.length === 0) {
+              s.remLec = Math.max(0, s.remLec - 1);
+              budget -= stepHrs;
+              labels.push(s.name.split(" ")[0]);
+              if (s.remLec === 0 && !finishDates[s.id]) finishDates[s.id] = key;
+            }
+          }
+          map.set(key, labels);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      const lastFinish = Object.values(finishDates).sort().pop() || null;
+      return { map, finishDates, lastFinish };
+    }
+
     function renderDashboard() {
       const subs = state.subjects || [];
       let totalHrs = 0, doneHrs = 0, totalLec = 0, doneLec = 0;
-
-      subs.forEach(s => {
-        const m = calcSubjectMetrics(s);
-        totalHrs += m.totalHrs;
-        doneHrs += m.doneHrs;
-        totalLec += m.totalLec;
-        doneLec += m.doneLec;
-      });
+      subs.forEach(s => { const m = calcSubjectMetrics(s); totalHrs += m.totalHrs; doneHrs += m.doneHrs; totalLec += m.totalLec; doneLec += m.doneLec; });
 
       const leftHrs = Math.max(0, totalHrs - doneHrs);
       const pct = totalHrs > 0 ? Math.round((doneHrs / totalHrs) * 100) : 0;
+      const active3 = getActiveThreeSubjects();
+      const vision = computeVisionSchedule();
 
       document.getElementById("overallProgressText").textContent = `${pct}%`;
       document.getElementById("overallHoursMeta").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
       document.getElementById("overallProgressBar").style.width = `${Math.min(100, pct)}%`;
-      document.getElementById("overallLecMeta").textContent = `${doneLec} / ${totalLec} lectures done`;
-      document.getElementById("overallLeftMeta").textContent = `Remaining: ${leftHrs.toFixed(1)} hrs`;
+      document.getElementById("overallLecMeta").textContent = `${doneLec} / ${totalLec} lec`;
+      document.getElementById("activeQueueMeta").textContent = `Active 3: ${active3.map(s => s.name).join(" • ") || "All Done"}`;
 
       document.getElementById("statHrs").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
       document.getElementById("statLeftHrs").textContent = `Left: ${leftHrs.toFixed(1)} hrs`;
 
       const dailyGoal = Number(state.dailyHours || 0);
-      document.getElementById("statPace").textContent = `Goal: ${dailyGoal}h/day`;
-      if (dailyGoal > 0) {
-        const etaDays = Math.ceil(leftHrs / dailyGoal);
-        const etaMonths = (etaDays / 30).toFixed(1);
-        document.getElementById("statEta").textContent = leftHrs === 0 ? "Done!" : `${etaDays}d (${etaMonths}m)`;
-      } else {
-        document.getElementById("statEta").textContent = "Set daily hrs";
-      }
+      const etaDays = dailyGoal > 0 ? Math.ceil(leftHrs / dailyGoal) : 0;
+      document.getElementById("statFinishDate").textContent = vision.lastFinish || (leftHrs === 0 ? "Done!" : "--");
+      document.getElementById("statEta").textContent = dailyGoal > 0 ? `${etaDays} days (${(etaDays / 30).toFixed(1)}m)` : "Set daily hrs";
 
       const daysPassed = Math.max(0, Math.floor((new Date() - new Date(state.startDate || new Date())) / 86400000));
-      const expectedHrs = Math.min(totalHrs, daysPassed * dailyGoal);
-      const diffHrs = doneHrs - expectedHrs;
-
+      const diffHrs = doneHrs - Math.min(totalHrs, daysPassed * dailyGoal);
       const st = document.getElementById("statStanding");
       const stSub = document.getElementById("statStandingSub");
-      if (dailyGoal <= 0) {
-        st.textContent = "--"; st.className = "text-xl font-bold text-white mt-1"; stSub.textContent = "Set daily goal";
-      } else if (diffHrs > 0.5) {
-        st.textContent = "Ahead"; st.className = "text-xl font-bold text-emerald-400 mt-1"; stSub.textContent = `+${diffHrs.toFixed(1)} hrs`;
-      } else if (diffHrs < -0.5) {
-        st.textContent = "Backlog"; st.className = "text-xl font-bold text-rose-400 mt-1"; stSub.textContent = `${Math.abs(diffHrs).toFixed(1)} hrs behind`;
-      } else {
-        st.textContent = "On Track"; st.className = "text-xl font-bold text-blue-400 mt-1"; stSub.textContent = "Exact pace";
-      }
+      if (dailyGoal <= 0) { st.textContent = "--"; stSub.textContent = "Set daily goal"; }
+      else if (diffHrs > 0.5) { st.textContent = "Ahead"; st.className = "text-xl font-bold text-emerald-400 mt-1"; stSub.textContent = `+${diffHrs.toFixed(1)} hrs`; }
+      else if (diffHrs < -0.5) { st.textContent = "Backlog"; st.className = "text-xl font-bold text-rose-400 mt-1"; stSub.textContent = `${Math.abs(diffHrs).toFixed(1)} hrs behind`; }
+      else { st.textContent = "On Track"; st.className = "text-xl font-bold text-blue-400 mt-1"; stSub.textContent = "Exact pace"; }
 
-      const targetText = state.targetDate || "--";
-      const daysLeft = state.targetDate ? Math.ceil((new Date(state.targetDate) - new Date()) / 86400000) : "--";
-      document.getElementById("statDaysLeft").textContent = daysLeft === "--" ? "--" : `${daysLeft} days`;
-      document.getElementById("statTarget").textContent = `Target: ${targetText}`;
+      const backlogDays = Object.values(state.logs || {}).filter(l => l.dayColor === "yellow").length;
+      document.getElementById("statBacklogDays").textContent = backlogDays;
+      document.getElementById("statTarget").textContent = `Target: ${state.targetDate || "--"}`;
 
-      document.getElementById("subjectList").innerHTML = subs.map(s => {
+      document.getElementById("subjectList").innerHTML = subs.map((s, idx) => {
         const m = calcSubjectMetrics(s);
-        const sharePct = totalHrs > 0 ? Math.round((m.totalHrs / totalHrs) * 100) : 0;
+        const isActive = active3.some(a => a.id === s.id);
+        const finish = vision.finishDates[s.id];
         return `
-          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90 space-y-2">
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border ${isActive ? "border-blue-500/60" : "border-slate-800/90"} space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div>
+                <span class="text-xs px-2 py-0.5 rounded ${isActive ? "bg-blue-600/30 text-blue-200" : "bg-slate-800 text-slate-400"} mr-1.5">#${idx + 1}</span>
                 <span class="font-semibold text-white">${s.name}</span>
-                <span class="text-[11px] text-slate-400 ml-2">Avg: ${m.avgHrs.toFixed(2)} hrs/lec • Share: ${sharePct}%</span>
+                <span class="text-[11px] text-slate-400 ml-2">Avg ${m.avgHrs.toFixed(2)}h/lec${finish ? ` • Est end: ${finish}` : ""}</span>
               </div>
-              <div class="flex items-center gap-2 text-xs">
-                <span class="text-slate-300">${m.doneLec}/${m.totalLec} lec • ${m.doneHrs.toFixed(1)}/${m.totalHrs.toFixed(1)}h (${m.pct}%)</span>
-                <button data-id="${s.id}" class="inc bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-md font-semibold">+1 Lec</button>
-                <button data-id="${s.id}" class="dec bg-slate-800 hover:bg-slate-700 text-white px-2 py-1 rounded-md">-1</button>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-slate-300 mr-1">${m.doneLec}/${m.totalLec} (${m.pct}%)</span>
+                <button data-i="${idx}" data-dir="-1" class="mv bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded">↑</button>
+                <button data-i="${idx}" data-dir="1" class="mv bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded">↓</button>
               </div>
             </div>
             <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-2.5 bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full transition-all" style="width:${Math.min(100, m.pct)}%"></div>
+              <div class="h-2.5 bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" style="width:${Math.min(100, m.pct)}%"></div>
             </div>
           </div>
         `;
       }).join("");
 
-      document.querySelectorAll(".inc").forEach(b => b.onclick = async () => {
-        const s = state.subjects.find(x => x.id === b.dataset.id);
-        if (s && Number(s.completedLectures || 0) < Number(s.totalLectures || 0)) {
-          s.completedLectures = Number(s.completedLectures || 0) + 1;
-          renderDashboard();
-          await persistState("Auto-saved");
-        }
+      document.querySelectorAll(".mv").forEach(b => b.onclick = async () => {
+        const i = Number(b.dataset.i), j = i + Number(b.dataset.dir);
+        if (j < 0 || j >= state.subjects.length) return;
+        [state.subjects[i], state.subjects[j]] = [state.subjects[j], state.subjects[i]];
+        renderDashboard();
+        await persistState("Order synced");
       });
-      document.querySelectorAll(".dec").forEach(b => b.onclick = async () => {
-        const s = state.subjects.find(x => x.id === b.dataset.id);
-        if (s && Number(s.completedLectures || 0) > 0) {
-          s.completedLectures = Number(s.completedLectures || 0) - 1;
-          renderDashboard();
-          await persistState("Auto-saved");
-        }
-      });
-
-      document.getElementById("timetableGrid").innerHTML = (state.timetable || []).map(t => `
-        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-          <div class="text-xs text-blue-400 font-semibold">${t.time}</div>
-          <div class="text-slate-200 mt-0.5">${t.task}</div>
-        </div>
-      `).join("");
     }
 
     function renderCalendar() {
@@ -610,16 +596,32 @@
       const first = new Date(y, m, 1).getDay();
       const days = new Date(y, m + 1, 0).getDate();
       document.getElementById("monthLabel").textContent = viewDate.toLocaleString("default", { month: "long", year: "numeric" });
+
+      const vision = computeVisionSchedule();
       const grid = document.getElementById("calendarGrid");
       grid.innerHTML = "";
       for (let i = 0; i < first; i++) grid.innerHTML += `<div></div>`;
+
       for (let d = 1; d <= days; d++) {
-        const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dateObj = new Date(y, m, d);
+        const key = toDateKey(dateObj);
+        const isSunday = dateObj.getDay() === 0;
         const log = state.logs?.[key];
-        let dot = log?.status === "done" || log?.status === "ahead" ? "bg-emerald-400" : log?.status === "backlog" ? "bg-rose-400" : log ? "bg-amber-400" : "";
+        const hasLog = log && Object.values(log.statuses || {}).some(v => v && v !== "none");
+
+        let cls = "border-slate-800 bg-slate-950/50 text-slate-300";
+        if (isSunday && !hasLog) cls = "border-white/80 bg-slate-900/60 text-slate-200";
+        else if (log?.dayColor === "green") cls = "border-emerald-400 bg-emerald-500/25 text-emerald-100";
+        else if (log?.dayColor === "orange") cls = "border-orange-400 bg-orange-500/25 text-orange-100";
+        else if (log?.dayColor === "yellow") cls = "border-yellow-300 bg-yellow-400/25 text-yellow-100";
+
+        const isSel = key === selectedDate ? "ring-2 ring-blue-400" : "";
+        const visionLabels = vision.map.get(key) || [];
+        const subLine = hasLog ? (log.dayColor || "logged") : (isSunday ? "OFF" : visionLabels.slice(0, 2).join(", "));
+
         const btn = document.createElement("button");
-        btn.className = `h-10 rounded-lg text-xs flex flex-col items-center justify-center border ${key === selectedDate ? "border-blue-400 bg-blue-500/20 text-white font-bold" : "border-slate-800 bg-slate-950/50 text-slate-300"}`;
-        btn.innerHTML = `<span>${d}</span>${dot ? `<span class="dot ${dot} mt-0.5"></span>` : ""}`;
+        btn.className = `min-h-[58px] p-1 rounded-lg text-[11px] flex flex-col items-start justify-between border ${cls} ${isSel}`;
+        btn.innerHTML = `<span class="font-bold">${d}</span><span class="text-[9px] leading-tight opacity-85 truncate w-full text-left">${subLine || ""}</span>`;
         btn.onclick = () => { selectedDate = key; renderCalendar(); renderDayLog(); };
         grid.appendChild(btn);
       }
@@ -627,30 +629,69 @@
 
     function renderDayLog() {
       document.getElementById("selectedDateLabel").textContent = selectedDate;
-      const log = state.logs?.[selectedDate] || { status: "none", notes: "", checked: {} };
-      document.getElementById("dayStatus").value = log.status || "none";
+      const dObj = new Date(selectedDate + "T00:00:00");
+      const isSunday = dObj.getDay() === 0;
+      document.getElementById("selectedDayMeta").textContent = isSunday ? "Sunday (Off day — log karo toh color update hoga)" : "Active 3 subjects ka status update karo";
+
+      const active3 = getActiveThreeSubjects();
+      const pool = active3.length ? active3 : (state.subjects || []).slice(0, 3);
+      const log = state.logs?.[selectedDate] || { statuses: {}, notes: "" };
       document.getElementById("dayNotes").value = log.notes || "";
-      document.getElementById("dailyChecks").innerHTML = (state.subjects || []).map(s => {
-        const m = calcSubjectMetrics(s);
+
+      document.getElementById("dailySubjectLogs").innerHTML = pool.map(s => {
+        const cur = log.statuses?.[s.id] || "none";
         return `
-          <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-sm cursor-pointer">
-            <span class="flex items-center gap-2">
-              <input type="checkbox" data-id="${s.id}" class="dc accent-blue-500 w-4 h-4" ${log.checked?.[s.id] ? "checked" : ""} />
-              ${s.name}
-            </span>
-            <span class="text-xs text-slate-400">${m.avgHrs.toFixed(2)} hrs/lec</span>
-          </label>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-white truncate">${s.name}</span>
+            <select data-id="${s.id}" class="sub-status bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+              <option value="none" ${cur === "none" ? "selected" : ""}>Not marked</option>
+              <option value="done" ${cur === "done" ? "selected" : ""}>Done (1 lec)</option>
+              <option value="half" ${cur === "half" ? "selected" : ""}>Half (0.5 lec)</option>
+              <option value="missed" ${cur === "missed" ? "selected" : ""}>Missed (0 lec)</option>
+            </select>
+          </div>
         `;
       }).join("");
     }
 
+    function scoreToDelta(status) {
+      if (status === "done") return 1;
+      if (status === "half") return 0.5;
+      return 0;
+    }
+
+    document.getElementById("markAllDoneBtn").onclick = () => {
+      document.querySelectorAll(".sub-status").forEach(sel => { sel.value = "done"; });
+    };
+
     document.getElementById("saveDayBtn").onclick = async () => {
-      const checked = {};
-      document.querySelectorAll(".dc").forEach(cb => { checked[cb.dataset.id] = cb.checked; });
-      state.logs[selectedDate] = { status: document.getElementById("dayStatus").value, notes: document.getElementById("dayNotes").value, checked };
-      await persistState("Day synced");
+      const prevLog = state.logs?.[selectedDate] || { statuses: {} };
+      const nextStatuses = {};
+      document.querySelectorAll(".sub-status").forEach(sel => { nextStatuses[sel.dataset.id] = sel.value; });
+
+      const allIds = new Set([...Object.keys(prevLog.statuses || {}), ...Object.keys(nextStatuses)]);
+      allIds.forEach(id => {
+        const delta = scoreToDelta(nextStatuses[id] || "none") - scoreToDelta(prevLog.statuses?.[id] || "none");
+        const sub = state.subjects.find(s => s.id === id);
+        if (sub && delta !== 0) {
+          const maxLec = Number(sub.totalLectures || 9999);
+          sub.completedLectures = Math.max(0, Math.min(maxLec, Number((Number(sub.completedLectures || 0) + delta).toFixed(2))));
+        }
+      });
+
+      const vals = Object.values(nextStatuses).filter(v => v !== "none");
+      let dayColor = "none";
+      if (vals.length) {
+        if (vals.every(v => v === "done")) dayColor = "green";
+        else if (vals.every(v => v === "missed")) dayColor = "yellow";
+        else dayColor = "orange";
+      }
+
+      state.logs[selectedDate] = { statuses: nextStatuses, dayColor, notes: document.getElementById("dayNotes").value };
+      await persistState("Vision updated");
       document.getElementById("dayMsg").textContent = "Saved!";
       setTimeout(() => document.getElementById("dayMsg").textContent = "", 1800);
+      renderDashboard();
       renderCalendar();
     };
 
@@ -660,26 +701,13 @@
       document.getElementById("cfgTargetDate").value = state.targetDate || "";
       document.getElementById("cfgDailyHours").value = state.dailyHours || "";
       renderSubjectEditor("cfgSubjectsList", state.subjects, renderSetup);
-
-      document.getElementById("cfgSlotsList").innerHTML = state.timetable.map((t, i) => `
-        <div class="flex gap-2 text-xs">
-          <input value="${t.time}" data-i="${i}" data-f="time" class="ct-inp bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white w-44" />
-          <input value="${t.task}" data-i="${i}" data-f="task" class="ct-inp bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white flex-1" />
-          <button data-i="${i}" class="ct-del bg-rose-950 text-rose-300 px-2.5 rounded">X</button>
-        </div>
-      `).join("");
-      document.querySelectorAll(".ct-inp").forEach(inp => inp.onchange = () => { state.timetable[inp.dataset.i][inp.dataset.f] = inp.value; });
-      document.querySelectorAll(".ct-del").forEach(b => b.onclick = () => { state.timetable.splice(Number(b.dataset.i), 1); renderSetup(); });
     }
 
     document.getElementById("cfgAddSubBtn").onclick = () => {
       state.subjects.push({ id: "s" + Date.now(), name: "", totalLectures: "", completedLectures: 0, totalHours: "" });
       renderSetup();
     };
-    document.getElementById("cfgAddSlotBtn").onclick = () => {
-      state.timetable.push({ time: "Time slot", task: "Study block" });
-      renderSetup();
-    };
+
     document.getElementById("cfgSaveBtn").onclick = async () => {
       state.displayName = (document.getElementById("cfgName").value || "Student").trim();
       state.course = document.getElementById("cfgCourse").value.trim() || "Study Plan";
@@ -701,11 +729,7 @@
         const u = d.data();
         const subs = u.state?.subjects || [];
         let total = 0, done = 0;
-        subs.forEach(s => {
-          const m = calcSubjectMetrics(s);
-          total += m.totalHrs;
-          done += m.doneHrs;
-        });
+        subs.forEach(s => { const m = calcSubjectMetrics(s); total += m.totalHrs; done += m.doneHrs; });
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         body.innerHTML += `
           <tr>
@@ -741,15 +765,11 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      if (!user) {
-        hideAllViews();
-        document.getElementById("authGate").classList.remove("hidden");
-        return;
-      }
-
+      if (!user) { hideAllViews(); document.getElementById("authGate").classList.remove("hidden"); return; }
       isAdminUser = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
       const snap = await getDoc(doc(db, "users", user.uid));
       state = snap.exists() ? snap.data().state : null;
+      if (state && !state.logs) state.logs = {};
 
       if (isAdminUser) {
         hideAllViews();
