@@ -24,7 +24,9 @@
       border-radius: 10px;
       padding: 10px 16px;
       font-weight: 600;
+      transition: 0.15s;
     }
+    .btn-primary:hover { filter: brightness(1.08); }
     .btn-ghost {
       background: rgba(30, 41, 59, 0.8);
       border: 1px solid rgba(148, 163, 184, 0.16);
@@ -33,6 +35,7 @@
       padding: 8px 12px;
       font-size: 13px;
     }
+    .btn-ghost:hover { background: rgba(51, 65, 85, 0.85); }
     .tab-active {
       background: rgba(37, 99, 235, 0.28);
       border-color: rgba(96, 165, 250, 0.65);
@@ -51,7 +54,7 @@
       </div>
       <h1 class="text-3xl font-bold text-white">Apna Study Tracker</h1>
       <p class="text-sm text-slate-400">
-        Har student ka alag setup, progress bar aur calendar sync. Session saved rahega.
+        Har student ka alag setup, weighted hours progress bar aur calendar sync. Session saved rahega.
       </p>
       <button id="gateLoginBtn" class="btn-primary w-full text-sm">Continue with Google</button>
       <p id="authError" class="text-xs text-rose-400 hidden"></p>
@@ -80,7 +83,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-2xl font-bold text-white">First-Time Setup</h2>
-          <p class="text-xs text-slate-400">Apna naam aur plan fill karo, baaki auto-sync hota rahega</p>
+          <p class="text-xs text-slate-400">Apna naam aur subjects fill karo, avg hours/lecture apne aap nikalega</p>
         </div>
         <span id="onboardNameBadge" class="text-xs text-blue-300 bg-blue-950/60 px-3 py-1 rounded-full"></span>
       </div>
@@ -100,12 +103,12 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Daily Target Hours</label>
-          <input id="obDailyHours" type="number" step="0.5" min="1" max="18" placeholder="Daily hours" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          <input id="obDailyHours" type="number" step="0.5" min="0.5" placeholder="Hrs / day" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         </div>
       </div>
 
       <div class="flex items-center justify-between mb-2">
-        <h3 class="font-semibold text-white text-sm">Subjects & Lectures</h3>
+        <h3 class="font-semibold text-white text-sm">Subjects (Total Lectures & Total Hours)</h3>
         <button id="obAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
       </div>
       <div id="obSubjectsList" class="space-y-2.5 mb-5"></div>
@@ -144,13 +147,20 @@
     </nav>
 
     <!-- OVERALL PROGRESS BAR -->
-    <section id="overallProgressWrap" class="glass p-4">
-      <div class="flex items-center justify-between text-xs mb-2">
-        <span class="font-semibold text-white">Overall Syllabus Progress</span>
-        <span id="overallProgressText" class="text-blue-300 font-semibold">0%</span>
+    <section id="overallProgressWrap" class="glass p-5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="font-semibold text-white text-sm">Overall Syllabus Progress</span>
+          <span id="overallHoursMeta" class="text-slate-400 ml-2">0 / 0 hrs</span>
+        </div>
+        <span id="overallProgressText" class="text-blue-300 font-bold text-sm">0%</span>
       </div>
-      <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-        <div id="overallProgressBar" class="h-3 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all" style="width:0%"></div>
+      <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="overallProgressBar" class="h-3.5 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="flex flex-wrap justify-between text-[11px] text-slate-400">
+        <span id="overallLecMeta">0 / 0 lectures done</span>
+        <span id="overallLeftMeta">Remaining: 0 hrs</span>
       </div>
     </section>
 
@@ -158,30 +168,33 @@
     <section id="tab-dashboard" class="space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="glass p-4">
-          <div class="text-xs text-slate-400">Lectures Done</div>
-          <div id="statLec" class="text-xl font-bold text-white mt-1">0/0</div>
-          <div id="statHrs" class="text-xs text-emerald-400 mt-1">0/0h</div>
+          <div class="text-xs text-slate-400">Hours Done</div>
+          <div id="statHrs" class="text-xl font-bold text-white mt-1">0 / 0 hrs</div>
+          <div id="statLeftHrs" class="text-xs text-emerald-400 mt-1">Left: 0 hrs</div>
+        </div>
+        <div class="glass p-4">
+          <div class="text-xs text-slate-400">Syllabus ETA</div>
+          <div id="statEta" class="text-xl font-bold text-amber-300 mt-1">--</div>
+          <div id="statPace" class="text-xs text-slate-400 mt-1">Goal: 0h/day</div>
         </div>
         <div class="glass p-4">
           <div class="text-xs text-slate-400">Kaha Stand Karta Hu</div>
           <div id="statStanding" class="text-xl font-bold text-white mt-1">On Track</div>
-          <div id="statStandingSub" class="text-xs text-slate-400 mt-1">0 diff</div>
+          <div id="statStandingSub" class="text-xs text-slate-400 mt-1">0 hrs diff</div>
         </div>
         <div class="glass p-4">
           <div class="text-xs text-slate-400">Days Left</div>
           <div id="statDaysLeft" class="text-xl font-bold text-blue-400 mt-1">--</div>
           <div id="statTarget" class="text-xs text-slate-400 mt-1">Target: --</div>
         </div>
-        <div class="glass p-4">
-          <div class="text-xs text-slate-400">Logged Days</div>
-          <div id="statStreak" class="text-xl font-bold text-purple-300 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Calendar entries</div>
-        </div>
       </div>
 
       <div class="glass p-5">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="font-bold text-white">Subject-wise Progress</h2>
+          <div>
+            <h2 class="font-bold text-white">Subject-wise Progress</h2>
+            <p class="text-xs text-slate-400">Har subject ka avg hrs/lec, overall share % aur completion bar</p>
+          </div>
           <button id="exportJsonBtn" class="btn-ghost text-xs">Export JSON</button>
         </div>
         <div id="subjectList" class="space-y-3"></div>
@@ -251,7 +264,7 @@
         </div>
 
         <div class="flex items-center justify-between pt-2">
-          <h3 class="font-semibold text-white text-sm">Subjects</h3>
+          <h3 class="font-semibold text-white text-sm">Subjects (Total Lectures & Total Hours)</h3>
           <button id="cfgAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
         </div>
         <div id="cfgSubjectsList" class="space-y-2"></div>
@@ -281,7 +294,7 @@
             <tr>
               <th class="py-2 pr-3">Name</th>
               <th class="py-2 pr-3">Course</th>
-              <th class="py-2 pr-3">Progress</th>
+              <th class="py-2 pr-3">Hours Progress</th>
               <th class="py-2">Updated</th>
             </tr>
           </thead>
@@ -324,10 +337,21 @@
     let activeMode = "user";
     let state = null;
     let draftSubjects = [
-      { id: "s1", name: "", teacher: "", totalLectures: "", completedLectures: 0, hoursPerLecture: "", dailyTarget: "" }
+      { id: "s1", name: "", totalLectures: "", completedLectures: 0, totalHours: "" }
     ];
     let viewDate = new Date();
     let selectedDate = new Date().toISOString().split("T")[0];
+
+    function calcSubjectMetrics(sub) {
+      const totalLec = Number(sub.totalLectures || 0);
+      const doneLec = Math.min(totalLec || Number.MAX_SAFE_INTEGER, Number(sub.completedLectures || 0));
+      const totalHrs = Number(sub.totalHours || 0);
+      const avgHrs = totalLec > 0 ? totalHrs / totalLec : 0;
+      const doneHrs = totalLec > 0 ? Math.min(totalHrs, doneLec * avgHrs) : 0;
+      const leftHrs = Math.max(0, totalHrs - doneHrs);
+      const pct = totalHrs > 0 ? Math.round((doneHrs / totalHrs) * 100) : (totalLec > 0 ? Math.round((doneLec / totalLec) * 100) : 0);
+      return { totalLec, doneLec, totalHrs, avgHrs, doneHrs, leftHrs, pct };
+    }
 
     function defaultTimetable() {
       return [
@@ -345,7 +369,7 @@
     async function persistState(statusText = "Synced with Firestore") {
       if (!currentUser || !state) return;
       state.updatedAt = new Date().toISOString();
-      const displayName = (state.displayName || currentUser.displayName || "Student").trim();
+      const displayName = (state.displayName || "Student").trim();
       await setDoc(doc(db, "users", currentUser.uid), {
         name: displayName,
         email: currentUser.email,
@@ -359,26 +383,18 @@
     function renderSubjectEditor(containerId, arr, onChange) {
       const box = document.getElementById(containerId);
       box.innerHTML = arr.map((s, i) => `
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-2 bg-slate-950/60 border border-slate-800 p-3 rounded-xl text-xs">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-950/60 border border-slate-800 p-3 rounded-xl text-xs">
           <div>
             <div class="text-[10px] text-slate-400 mb-1">Subject</div>
             <input value="${s.name || ""}" placeholder="Subject name" data-i="${i}" data-f="name" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">Instructor</div>
-            <input value="${s.teacher || ""}" placeholder="Instructor" data-i="${i}" data-f="teacher" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <div class="text-[10px] text-slate-400 mb-1">Total Lectures</div>
+            <input type="number" value="${s.totalLectures ?? ""}" placeholder="e.g. 60" data-i="${i}" data-f="totalLectures" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 mb-1">Total Lec</div>
-            <input type="number" value="${s.totalLectures ?? ""}" placeholder="Total" data-i="${i}" data-f="totalLectures" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400 mb-1">Hrs / Lec</div>
-            <input type="number" step="0.5" value="${s.hoursPerLecture ?? ""}" placeholder="Hours" data-i="${i}" data-f="hoursPerLecture" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400 mb-1">Lec / Day</div>
-            <input type="number" value="${s.dailyTarget ?? ""}" placeholder="Per day" data-i="${i}" data-f="dailyTarget" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
+            <div class="text-[10px] text-slate-400 mb-1">Total Hours</div>
+            <input type="number" step="0.5" value="${s.totalHours ?? ""}" placeholder="e.g. 120" data-i="${i}" data-f="totalHours" class="sub-f w-full bg-slate-900 rounded px-2 py-1.5 text-white" />
           </div>
           <div class="flex items-end">
             ${arr.length > 1 ? `<button data-i="${i}" class="sub-rm w-full bg-rose-950 text-rose-300 py-1.5 rounded">Remove</button>` : ""}
@@ -388,7 +404,7 @@
 
       box.querySelectorAll(".sub-f").forEach(inp => inp.onchange = () => {
         const f = inp.dataset.f;
-        arr[inp.dataset.i][f] = ["totalLectures", "hoursPerLecture", "dailyTarget"].includes(f) ? Number(inp.value || 0) : inp.value;
+        arr[inp.dataset.i][f] = ["totalLectures", "totalHours"].includes(f) ? Number(inp.value || 0) : inp.value;
       });
       box.querySelectorAll(".sub-rm").forEach(b => b.onclick = () => {
         arr.splice(Number(b.dataset.i), 1);
@@ -397,19 +413,25 @@
     }
 
     document.getElementById("obAddSubBtn").onclick = () => {
-      draftSubjects.push({ id: "s" + Date.now(), name: "", teacher: "", totalLectures: "", completedLectures: 0, hoursPerLecture: "", dailyTarget: "" });
-      renderSubjectEditor("obSubjectsList", draftSubjects, () => {});
+      draftSubjects.push({ id: "s" + Date.now(), name: "", totalLectures: "", completedLectures: 0, totalHours: "" });
+      renderSubjectEditor("obSubjectsList", draftSubjects, () => renderSubjectEditor("obSubjectsList", draftSubjects, () => {}));
     };
 
     document.getElementById("obFinishBtn").onclick = async () => {
-      const displayName = (document.getElementById("obName").value || currentUser.displayName || "Student").trim();
+      const displayName = (document.getElementById("obName").value || "Student").trim();
       state = {
         displayName,
         course: document.getElementById("obCourse").value.trim() || "Study Plan",
         targetDate: document.getElementById("obTargetDate").value || "",
         startDate: new Date().toISOString().split("T")[0],
         dailyHours: Number(document.getElementById("obDailyHours").value || 0),
-        subjects: draftSubjects.filter(s => (s.name || "").trim()),
+        subjects: draftSubjects.filter(s => (s.name || "").trim()).map(s => ({
+          id: s.id,
+          name: s.name.trim(),
+          totalLectures: Number(s.totalLectures || 0),
+          completedLectures: Number(s.completedLectures || 0),
+          totalHours: Number(s.totalHours || 0)
+        })),
         timetable: defaultTimetable(),
         logs: {}
       };
@@ -421,7 +443,7 @@
       activeMode = mode;
       hideAllViews();
       document.getElementById("appShell").classList.remove("hidden");
-      const displayName = state?.displayName || currentUser.displayName || "Student";
+      const displayName = state?.displayName || "Student";
       document.getElementById("userPill").textContent = displayName;
       document.getElementById("courseBadge").textContent = state?.course || "Study Plan";
 
@@ -459,8 +481,8 @@
       else {
         hideAllViews();
         document.getElementById("onboardingView").classList.remove("hidden");
-        const initialName = state?.displayName || currentUser.displayName || "Student";
-        document.getElementById("obName").value = initialName;
+        const initialName = state?.displayName || "Student";
+        document.getElementById("obName").value = state?.displayName || "";
         document.getElementById("onboardNameBadge").textContent = initialName;
         renderSubjectEditor("obSubjectsList", draftSubjects, () => {});
       }
@@ -482,52 +504,77 @@
 
     function renderDashboard() {
       const subs = state.subjects || [];
-      const totalLec = subs.reduce((a, s) => a + Number(s.totalLectures || 0), 0);
-      const doneLec = subs.reduce((a, s) => a + Number(s.completedLectures || 0), 0);
-      const totalHrs = subs.reduce((a, s) => a + Number(s.totalLectures || 0) * Number(s.hoursPerLecture || 0), 0);
-      const doneHrs = subs.reduce((a, s) => a + Number(s.completedLectures || 0) * Number(s.hoursPerLecture || 0), 0);
-      const pct = totalLec ? Math.round((doneLec / totalLec) * 100) : 0;
+      let totalHrs = 0, doneHrs = 0, totalLec = 0, doneLec = 0;
 
-      document.getElementById("overallProgressText").textContent = `${pct}% (${doneLec}/${totalLec} lec)`;
+      subs.forEach(s => {
+        const m = calcSubjectMetrics(s);
+        totalHrs += m.totalHrs;
+        doneHrs += m.doneHrs;
+        totalLec += m.totalLec;
+        doneLec += m.doneLec;
+      });
+
+      const leftHrs = Math.max(0, totalHrs - doneHrs);
+      const pct = totalHrs > 0 ? Math.round((doneHrs / totalHrs) * 100) : 0;
+
+      document.getElementById("overallProgressText").textContent = `${pct}%`;
+      document.getElementById("overallHoursMeta").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
       document.getElementById("overallProgressBar").style.width = `${Math.min(100, pct)}%`;
+      document.getElementById("overallLecMeta").textContent = `${doneLec} / ${totalLec} lectures done`;
+      document.getElementById("overallLeftMeta").textContent = `Remaining: ${leftHrs.toFixed(1)} hrs`;
 
-      document.getElementById("statLec").textContent = `${doneLec}/${totalLec}`;
-      document.getElementById("statHrs").textContent = `${doneHrs.toFixed(1)}/${totalHrs.toFixed(1)}h`;
+      document.getElementById("statHrs").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
+      document.getElementById("statLeftHrs").textContent = `Left: ${leftHrs.toFixed(1)} hrs`;
+
+      const dailyGoal = Number(state.dailyHours || 0);
+      document.getElementById("statPace").textContent = `Goal: ${dailyGoal}h/day`;
+      if (dailyGoal > 0) {
+        const etaDays = Math.ceil(leftHrs / dailyGoal);
+        const etaMonths = (etaDays / 30).toFixed(1);
+        document.getElementById("statEta").textContent = leftHrs === 0 ? "Done!" : `${etaDays}d (${etaMonths}m)`;
+      } else {
+        document.getElementById("statEta").textContent = "Set daily hrs";
+      }
 
       const daysPassed = Math.max(0, Math.floor((new Date() - new Date(state.startDate || new Date())) / 86400000));
-      const dailyRate = Math.max(0.1, subs.reduce((a, s) => a + Number(s.dailyTarget || 0), 0));
-      const expected = Math.min(totalLec, Math.round(daysPassed * dailyRate));
-      const diff = doneLec - expected;
+      const expectedHrs = Math.min(totalHrs, daysPassed * dailyGoal);
+      const diffHrs = doneHrs - expectedHrs;
 
       const st = document.getElementById("statStanding");
       const stSub = document.getElementById("statStandingSub");
-      if (diff > 0) { st.textContent = "Ahead"; st.className = "text-xl font-bold text-emerald-400 mt-1"; stSub.textContent = `+${diff} lec`; }
-      else if (diff < 0) { st.textContent = "Backlog"; st.className = "text-xl font-bold text-rose-400 mt-1"; stSub.textContent = `${Math.abs(diff)} lec behind`; }
-      else { st.textContent = "On Track"; st.className = "text-xl font-bold text-blue-400 mt-1"; stSub.textContent = "Exact pace"; }
+      if (dailyGoal <= 0) {
+        st.textContent = "--"; st.className = "text-xl font-bold text-white mt-1"; stSub.textContent = "Set daily goal";
+      } else if (diffHrs > 0.5) {
+        st.textContent = "Ahead"; st.className = "text-xl font-bold text-emerald-400 mt-1"; stSub.textContent = `+${diffHrs.toFixed(1)} hrs`;
+      } else if (diffHrs < -0.5) {
+        st.textContent = "Backlog"; st.className = "text-xl font-bold text-rose-400 mt-1"; stSub.textContent = `${Math.abs(diffHrs).toFixed(1)} hrs behind`;
+      } else {
+        st.textContent = "On Track"; st.className = "text-xl font-bold text-blue-400 mt-1"; stSub.textContent = "Exact pace";
+      }
 
       const targetText = state.targetDate || "--";
       const daysLeft = state.targetDate ? Math.ceil((new Date(state.targetDate) - new Date()) / 86400000) : "--";
       document.getElementById("statDaysLeft").textContent = daysLeft === "--" ? "--" : `${daysLeft} days`;
       document.getElementById("statTarget").textContent = `Target: ${targetText}`;
-      document.getElementById("statStreak").textContent = `${Object.keys(state.logs || {}).length}`;
 
       document.getElementById("subjectList").innerHTML = subs.map(s => {
-        const sp = s.totalLectures ? Math.round((s.completedLectures / s.totalLectures) * 100) : 0;
+        const m = calcSubjectMetrics(s);
+        const sharePct = totalHrs > 0 ? Math.round((m.totalHrs / totalHrs) * 100) : 0;
         return `
-          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-sm mb-2">
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div>
                 <span class="font-semibold text-white">${s.name}</span>
-                ${s.teacher ? `<span class="text-xs text-slate-400 ml-1.5">${s.teacher}</span>` : ""}
+                <span class="text-[11px] text-slate-400 ml-2">Avg: ${m.avgHrs.toFixed(2)} hrs/lec • Share: ${sharePct}%</span>
               </div>
               <div class="flex items-center gap-2 text-xs">
-                <span class="text-slate-300">${s.completedLectures}/${s.totalLectures} (${sp}%)</span>
-                <button data-id="${s.id}" class="inc bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-md font-semibold">+1</button>
+                <span class="text-slate-300">${m.doneLec}/${m.totalLec} lec • ${m.doneHrs.toFixed(1)}/${m.totalHrs.toFixed(1)}h (${m.pct}%)</span>
+                <button data-id="${s.id}" class="inc bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-md font-semibold">+1 Lec</button>
                 <button data-id="${s.id}" class="dec bg-slate-800 hover:bg-slate-700 text-white px-2 py-1 rounded-md">-1</button>
               </div>
             </div>
-            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-2 bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" style="width:${Math.min(100, sp)}%"></div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-2.5 bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full transition-all" style="width:${Math.min(100, m.pct)}%"></div>
             </div>
           </div>
         `;
@@ -535,11 +582,19 @@
 
       document.querySelectorAll(".inc").forEach(b => b.onclick = async () => {
         const s = state.subjects.find(x => x.id === b.dataset.id);
-        if (s && s.completedLectures < s.totalLectures) { s.completedLectures++; renderDashboard(); await persistState("Auto-saved"); }
+        if (s && Number(s.completedLectures || 0) < Number(s.totalLectures || 0)) {
+          s.completedLectures = Number(s.completedLectures || 0) + 1;
+          renderDashboard();
+          await persistState("Auto-saved");
+        }
       });
       document.querySelectorAll(".dec").forEach(b => b.onclick = async () => {
         const s = state.subjects.find(x => x.id === b.dataset.id);
-        if (s && s.completedLectures > 0) { s.completedLectures--; renderDashboard(); await persistState("Auto-saved"); }
+        if (s && Number(s.completedLectures || 0) > 0) {
+          s.completedLectures = Number(s.completedLectures || 0) - 1;
+          renderDashboard();
+          await persistState("Auto-saved");
+        }
       });
 
       document.getElementById("timetableGrid").innerHTML = (state.timetable || []).map(t => `
@@ -575,15 +630,18 @@
       const log = state.logs?.[selectedDate] || { status: "none", notes: "", checked: {} };
       document.getElementById("dayStatus").value = log.status || "none";
       document.getElementById("dayNotes").value = log.notes || "";
-      document.getElementById("dailyChecks").innerHTML = (state.subjects || []).map(s => `
-        <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-sm cursor-pointer">
-          <span class="flex items-center gap-2">
-            <input type="checkbox" data-id="${s.id}" class="dc accent-blue-500 w-4 h-4" ${log.checked?.[s.id] ? "checked" : ""} />
-            ${s.name}
-          </span>
-          <span class="text-xs text-slate-400">${s.dailyTarget || 0} lec/day</span>
-        </label>
-      `).join("");
+      document.getElementById("dailyChecks").innerHTML = (state.subjects || []).map(s => {
+        const m = calcSubjectMetrics(s);
+        return `
+          <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-sm cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" data-id="${s.id}" class="dc accent-blue-500 w-4 h-4" ${log.checked?.[s.id] ? "checked" : ""} />
+              ${s.name}
+            </span>
+            <span class="text-xs text-slate-400">${m.avgHrs.toFixed(2)} hrs/lec</span>
+          </label>
+        `;
+      }).join("");
     }
 
     document.getElementById("saveDayBtn").onclick = async () => {
@@ -597,7 +655,7 @@
     };
 
     function renderSetup() {
-      document.getElementById("cfgName").value = state.displayName || currentUser.displayName || "";
+      document.getElementById("cfgName").value = state.displayName || "";
       document.getElementById("cfgCourse").value = state.course || "";
       document.getElementById("cfgTargetDate").value = state.targetDate || "";
       document.getElementById("cfgDailyHours").value = state.dailyHours || "";
@@ -615,7 +673,7 @@
     }
 
     document.getElementById("cfgAddSubBtn").onclick = () => {
-      state.subjects.push({ id: "s" + Date.now(), name: "", teacher: "", totalLectures: "", completedLectures: 0, hoursPerLecture: "", dailyTarget: "" });
+      state.subjects.push({ id: "s" + Date.now(), name: "", totalLectures: "", completedLectures: 0, totalHours: "" });
       renderSetup();
     };
     document.getElementById("cfgAddSlotBtn").onclick = () => {
@@ -623,7 +681,7 @@
       renderSetup();
     };
     document.getElementById("cfgSaveBtn").onclick = async () => {
-      state.displayName = (document.getElementById("cfgName").value || currentUser.displayName || "Student").trim();
+      state.displayName = (document.getElementById("cfgName").value || "Student").trim();
       state.course = document.getElementById("cfgCourse").value.trim() || "Study Plan";
       state.targetDate = document.getElementById("cfgTargetDate").value || "";
       state.dailyHours = Number(document.getElementById("cfgDailyHours").value || 0);
@@ -642,13 +700,18 @@
       snap.forEach(d => {
         const u = d.data();
         const subs = u.state?.subjects || [];
-        const total = subs.reduce((a, s) => a + Number(s.totalLectures || 0), 0);
-        const done = subs.reduce((a, s) => a + Number(s.completedLectures || 0), 0);
+        let total = 0, done = 0;
+        subs.forEach(s => {
+          const m = calcSubjectMetrics(s);
+          total += m.totalHrs;
+          done += m.doneHrs;
+        });
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         body.innerHTML += `
           <tr>
-            <td class="py-2 pr-3 font-medium text-white">${u.state?.displayName || u.name || "-"}</td>
+            <td class="py-2 pr-3 font-medium text-white">${u.state?.displayName || "Student"}</td>
             <td class="py-2 pr-3 text-slate-300">${u.state?.course || "-"}</td>
-            <td class="py-2 pr-3 text-blue-400">${done}/${total}</td>
+            <td class="py-2 pr-3 text-blue-400">${done.toFixed(1)} / ${total.toFixed(1)} hrs (${pct}%)</td>
             <td class="py-2 text-xs text-slate-400">${u.updatedAt ? new Date(u.updatedAt).toLocaleString() : "-"}</td>
           </tr>
         `;
@@ -691,7 +754,7 @@
       if (isAdminUser) {
         hideAllViews();
         document.getElementById("roleModal").classList.remove("hidden");
-        document.getElementById("roleNameLabel").textContent = state?.displayName || user.displayName || "Admin";
+        document.getElementById("roleNameLabel").textContent = state?.displayName || "Admin";
       } else {
         checkSetupAndEnterUser();
       }
