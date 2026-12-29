@@ -347,7 +347,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="font-bold text-white text-base">Subjects &amp; Rotation Queue</h2>
-            <p class="text-xs text-slate-400">Use ↑ / ↓ to reorder; your top 3 incomplete subjects stay active daily.</p>
+            <p class="text-xs text-slate-400">Use -1 / +1 for already-completed lectures (no date needed); ↑ / ↓ reorders active 3.</p>
           </div>
           <button id="exportJsonBtn" class="btn-ghost text-xs">Export JSON Backup</button>
         </div>
@@ -680,6 +680,21 @@
       return { map, finishDates, lastFinish };
     }
 
+    async function adjustLectures(subId, delta) {
+      const s = state.subjects.find(x => x.id === subId);
+      if (!s) return;
+      const maxLec = Number(s.totalLectures || 9999);
+      const next = Math.max(0, Math.min(maxLec, Number((Number(s.completedLectures || 0) + delta).toFixed(2))));
+      if (next === Number(s.completedLectures || 0)) return;
+      s.completedLectures = next;
+      renderDashboard();
+      if (!document.getElementById("tab-calendar").classList.contains("hidden")) {
+        renderCalendar();
+        renderDayLog();
+      }
+      await persistState("Lectures synced");
+    }
+
     function renderDashboard() {
       const subs = state.subjects || [];
       let totalHrs = 0, doneHrs = 0, totalLec = 0, doneLec = 0;
@@ -730,9 +745,11 @@
                 <span class="text-[11px] text-slate-400">Avg ${m.avgHrs.toFixed(2)}h/lec${finish ? ` • Est: ${finish}` : ""}</span>
               </div>
               <div class="flex items-center gap-1.5 text-xs">
-                <span class="text-slate-200 font-semibold mr-1.5">${m.doneLec}/${m.totalLec} (${m.pct}%)</span>
-                <button data-i="${idx}" data-dir="-1" class="mv btn-ghost px-2.5 py-1 text-xs">↑</button>
-                <button data-i="${idx}" data-dir="1" class="mv btn-ghost px-2.5 py-1 text-xs">↓</button>
+                <span class="text-slate-200 font-semibold mr-1">${m.doneLec}/${m.totalLec} (${m.pct}%)</span>
+                <button data-id="${s.id}" data-d="-1" class="lec-adj btn-ghost px-2 py-1 text-xs">-1</button>
+                <button data-id="${s.id}" data-d="1" class="lec-adj btn-primary px-2.5 py-1 text-xs">+1</button>
+                <button data-i="${idx}" data-dir="-1" class="mv btn-ghost px-2 py-1 text-xs">↑</button>
+                <button data-i="${idx}" data-dir="1" class="mv btn-ghost px-2 py-1 text-xs">↓</button>
               </div>
             </div>
             <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
@@ -742,6 +759,7 @@
         `;
       }).join("");
 
+      document.querySelectorAll(".lec-adj").forEach(b => b.onclick = () => adjustLectures(b.dataset.id, Number(b.dataset.d)));
       document.querySelectorAll(".mv").forEach(b => b.onclick = async () => {
         const i = Number(b.dataset.i), j = i + Number(b.dataset.dir);
         if (j < 0 || j >= state.subjects.length) return;
