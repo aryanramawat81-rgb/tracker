@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Smart Study & Vision Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: #060911;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 42%),
+        radial-gradient(at 85% 5%, rgba(129, 140, 248, 0.12) 0px, transparent 40%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .surface {
+      background: linear-gradient(180deg, rgba(17, 24, 42, 0.86) 0%, rgba(12, 18, 33, 0.82) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 20px 50px -25px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 18px;
+    }
+    .surface-soft {
+      background: rgba(9, 14, 26, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .surface-soft:hover {
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    .inp {
+      background: rgba(8, 12, 24, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .inp:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .btn-primary,.btn-admin,.btn-ghost,.btn-danger,.btn-step,.google-btn {
+      position:relative; overflow:hidden; isolation:isolate; cursor:pointer; font-weight:600; font-size:13px;
+      border-radius:12px; padding:9px 15px; border:1px solid transparent;
+      transition:transform .12s, box-shadow .18s, filter .18s, border-color .18s;
+    }
+    .btn-primary::after,.btn-admin::after,.btn-ghost::after,.btn-danger::after,.btn-step::after {
+      content:""; position:absolute; inset:0; z-index:-1; transform:translateX(-120%);
+      background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%); transition:transform .5s;
+    }
+    button:hover::after { transform:translateX(120%); }
+    button:active:not(:disabled) { transform:scale(.97); box-shadow:inset 0 3px 8px rgba(0,0,0,.45); }
+    button:focus-visible,select:focus-visible { outline:2px solid #7dd3fc; outline-offset:2px; }
+    .btn-primary { color:#fff; background:linear-gradient(180deg,#3b82f6,#3730a3); border-color:rgba(147,197,253,.45);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px -8px #2563eb; }
+    .btn-admin { color:#fff; background:linear-gradient(180deg,#9333ea,#5b21b6); border-color:rgba(216,180,254,.45);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -8px #7c3aed; }
+    .btn-ghost { color:#dbe4f0; background:linear-gradient(180deg,rgba(51,65,85,.75),rgba(15,23,42,.85)); border-color:rgba(148,163,184,.24);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 10px -6px #000; }
+    .btn-danger { color:#fecaca; background:linear-gradient(180deg,rgba(153,27,27,.5),rgba(69,10,10,.6)); border-color:rgba(248,113,113,.4);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
+    .btn-step { min-width:38px; padding:5px 9px; border-radius:9px; font-variant-numeric:tabular-nums; color:#bae6fd;
+      background:linear-gradient(180deg,#1e293b,#0b1222); border-color:rgba(56,189,248,.35);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #020617; }
+    .btn-step.plus { color:#d1fae5; background:linear-gradient(180deg,#047857,#064e3b); border-color:rgba(52,211,153,.5); }
+    .btn-primary:hover,.btn-admin:hover,.btn-step:hover { filter:brightness(1.12); }
+    .btn-ghost:hover { border-color:rgba(125,211,252,.55); color:#fff; }
+    .btn-danger:hover { border-color:#f87171; color:#fff; }
+    @media (prefers-reduced-motion:reduce) { *,*::after { transition:none!important; } }
+    .nav-tab {
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: 0.18s ease;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: #e2e8f0; background: rgba(30, 41, 59, 0.5); }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(99, 102, 241, 0.18));
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.45);
+    }
+    .google-btn {
+      background: #f8fafc !important;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 10px 25px -8px rgba(255, 255, 255, 0.25);
+      transition: transform 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+    .google-btn:hover { background:#fff; }
+    .cal-tile {
+      min-height: 66px;
+      padding: 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+    }
+    .cal-tile:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body class="p-4 pb-24 md:p-7 md:pb-24">
+
+  <!-- LOGIN GATE -->
+  <div id="authGate" class="min-h-[86vh] flex items-center justify-center">
+    <div class="surface max-w-md w-full p-8 text-center space-y-6">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/25 text-blue-300 text-[11px] font-semibold tracking-wide uppercase">
+          StudyFlow Workspace
+        </span>
+        <h1 class="text-3xl font-extrabold text-white tracking-tight">Smart Study Tracker</h1>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Personalized 3-subject rotation, weighted hours progress bar, and a dynamic vision calendar synced across your devices.
+        </p>
+      </div>
+
+      <button id="gateLoginBtn" class="google-btn w-full flex items-center justify-center gap-3">
+        <svg class="w-5 h-5" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="pt-1 flex items-center justify-center gap-4 text-[11px] text-slate-500">
+        <span>Cloud Sync</span>
+        <span>•</span>
+        <span>Persistent Session</span>
+        <span>•</span>
+        <span>Private Data</span>
+      </div>
+      <p id="authError" class="text-xs text-rose-400 hidden"></p>
+    </div>
+  </div>
+
+  <!-- ADMIN ROLE PICKER -->
+  <div id="roleModal" class="hidden min-h-[86vh] flex items-center justify-center">
+    <div class="surface max-w-md w-full p-8 text-center space-y-5">
+      <div class="mx-auto w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/35 flex items-center justify-center text-purple-300">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-white">Choose Workspace Mode</h2>
+        <p class="text-xs text-slate-400 mt-1" id="roleNameLabel"></p>
+      </div>
+      <div class="grid grid-cols-1 gap-3 pt-2">
+        <button id="chooseAdminBtn" class="btn-admin py-3 text-sm">Open Admin Portal</button>
+        <button id="chooseUserBtn" class="btn-primary py-3 text-sm">Open My Study Tracker</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME SETUP -->
+  <div id="onboardingView" class="hidden max-w-4xl mx-auto space-y-5">
+    <div class="surface p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">Set Up Your Study Plan</h2>
+          <p class="text-xs text-slate-400 mt-1">Add your subjects in priority order — the top 3 become your active daily rotation.</p>
+        </div>
+        <span id="onboardNameBadge" class="text-xs font-semibold text-blue-300 bg-blue-500/15 border border-blue-400/30 px-3.5 py-1.5 rounded-full"></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5 mb-6">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Your Name</label>
+          <input id="obName" placeholder="Enter your name" class="inp w-full" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Course / Exam</label>
+          <input id="obCourse" placeholder="Course or exam title" class="inp w-full" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Target Exam Date</label>
+          <input id="obTargetDate" type="date" class="inp w-full" /><span class="date-hint text-[11px] text-slate-400"></span>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Daily Target Hours</label>
+          <input id="obDailyHours" type="number" step="0.5" min="0.5" placeholder="e.g. 8" class="inp w-full" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-white text-sm">Subjects (Priority Order)</h3>
+        <button id="obAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
+      </div>
+      <div id="obSubjectsList" class="space-y-2.5 mb-4"></div>
+      <p id="obMsg" role="alert" class="text-xs font-semibold text-rose-400 mb-3"></p>
+
+      <div class="flex justify-end">
+        <button id="obFinishBtn" class="btn-primary px-6 py-3">Save &amp; Launch Tracker →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="surface p-4 md:px-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg md:text-xl font-extrabold text-white tracking-tight">StudyFlow</h1>
+            <span id="courseBadge" class="text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/25 px-2.5 py-0.5 rounded-full"></span>
+            <span id="modeBadge" class="text-[11px] font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 px-2.5 py-0.5 rounded-full">User Mode</span>
+          </div>
+          <p class="text-[11px] text-emerald-400 flex items-center gap-1.5 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            <span id="syncStatus">Synced with Firestore</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="switchModeBtn" class="hidden btn-admin">Switch to Admin</button>
+        <span id="userPill" class="text-xs font-semibold text-slate-200 bg-slate-900/90 border border-slate-700/80 px-3.5 py-2 rounded-xl"></span>
+        <button id="logoutBtn" class="btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <!-- Nav Pill Bar -->
+    <nav id="userNav" class="surface p-1.5 inline-flex flex-wrap gap-1.5">
+      <button data-tab="dashboard" class="nav-tab tab-active">Standing &amp; Queue</button>
+      <button data-tab="calendar" class="nav-tab">Vision Calendar</button>
+      <button data-tab="setup" class="nav-tab">My Setup</button>
+    </nav>
+
+    <!-- OVERALL PROGRESS -->
+    <section id="overallProgressWrap" class="surface p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="font-bold text-white text-sm">Overall Syllabus Progress</span>
+          <span id="overallHoursMeta" class="text-xs text-slate-400 ml-2">0 / 0 hrs</span>
+        </div>
+        <span id="overallProgressText" class="text-lg font-extrabold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">0%</span>
+      </div>
+      <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="flex flex-wrap justify-between text-xs text-slate-400">
+        <span id="overallLecMeta">0 / 0 lectures</span>
+        <span id="activeQueueMeta" class="text-blue-300 font-medium">Active 3: --</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Hours Done</div>
+          <div id="statHrs" class="text-xl font-extrabold text-white">0 / 0 hrs</div>
+          <div id="statLeftHrs" class="text-xs text-emerald-400 font-medium">Left: 0 hrs</div>
+        </div>
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Projected Finish</div>
+          <div id="statFinishDate" class="text-xl font-extrabold text-amber-300">--</div>
+          <div id="statEta" class="text-xs text-slate-400">ETA: --</div>
+        </div>
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Standing</div>
+          <div id="statStanding" class="text-xl font-extrabold text-white">On Track</div>
+          <div id="statStandingSub" class="text-xs text-slate-400">0 hrs diff</div>
+        </div>
+        <div class="surface p-4 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Backlog Days</div>
+          <div id="statBacklogDays" class="text-xl font-extrabold text-rose-400">0</div>
+          <div id="statTarget" class="text-xs text-slate-400">Target: --</div>
+        </div>
+      </div>
+
+      <div class="surface p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-bold text-white text-base">Subjects &amp; Rotation Queue</h2>
+            <p class="text-xs text-slate-400">Use -1 / +1 for already-completed lectures (no date needed); ↑ / ↓ reorders active 3.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportJsonBtn" class="btn-ghost text-xs">Export JSON Backup</button>
+            <button id="importJsonBtn" class="btn-ghost text-xs">Import JSON Backup</button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+        <div id="subjectList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VISION CALENDAR -->
+    <section id="tab-calendar" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 min-w-0 surface p-3 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <button id="prevMonth" class="btn-ghost px-3 py-1.5">&larr;</button>
+          <h2 id="monthLabel" class="font-bold text-white text-base"></h2>
+          <button id="nextMonth" class="btn-ghost px-3 py-1.5">&rarr;</button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-300 mb-3.5">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/35 border border-emerald-400 inline-block"></span>Perfect</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500/35 border border-orange-400 inline-block"></span>Partial</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-400/35 border border-yellow-300 inline-block"></span>Missed</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-white/80 inline-block"></span>Sunday Off</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/60 border border-slate-700 inline-block"></span>Vision</span>
+        </div>
+
+        <p class="sm:hidden text-[11px] text-slate-400 mb-2">Poora week dekhne ke liye side mein swipe karo.</p>
+        <div class="overflow-x-auto pb-2"><div class="min-w-[560px] p-0.5">
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div></div>
+      </div>
+
+      <div class="lg:col-span-5 min-w-0 surface p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-white text-base">Day Log: <span id="selectedDateLabel" class="text-blue-400"></span></h2>
+            <p id="selectedDayMeta" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <button id="markAllDoneBtn" class="btn-ghost text-xs">Mark All Done</button>
+        </div>
+
+        <div id="dailySubjectLogs" class="space-y-2.5"></div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Notes</label>
+          <textarea id="dayNotes" rows="2" placeholder="Revision notes or Sunday extra work..." class="inp w-full"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span id="dayMsg" class="text-xs font-semibold text-emerald-400"></span>
+          <button id="saveDayBtn" class="btn-primary text-sm">Save &amp; Update Vision</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETUP -->
+    <section id="tab-setup" class="hidden space-y-5">
+      <div class="surface p-6 space-y-5">
+        <h2 class="font-bold text-white text-base">Profile &amp; Timeline</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Your Name</label>
+            <input id="cfgName" class="inp w-full" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Course</label>
+            <input id="cfgCourse" class="inp w-full" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Target Exam Date</label>
+            <input id="cfgTargetDate" type="date" class="inp w-full" /><span class="date-hint text-[11px] text-slate-400"></span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Daily Target Hours</label>
+            <input id="cfgDailyHours" type="number" step="0.5" min="0.5" class="inp w-full" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <h3 class="font-bold text-white text-sm">Subjects (Priority Order)</h3>
+          <button id="cfgAddSubBtn" class="btn-ghost text-xs">+ Add Subject</button>
+        </div>
+        <div id="cfgSubjectsList" class="space-y-2.5"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <span id="cfgMsg" class="text-xs font-semibold text-emerald-400"></span>
+          <button id="cfgSaveBtn" class="btn-primary text-sm px-6">Save Changes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PORTAL -->
+    <section id="tab-admin" class="hidden surface p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-purple-300">Admin Portal</h2>
+          <p class="text-xs text-slate-400">Overview of all synced student plans</p>
+        </div>
+        <button id="refreshAdminBtn" class="btn-ghost text-xs">Refresh</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700/80">
+            <tr>
+              <th class="py-2.5 pr-4">Name</th>
+              <th class="py-2.5 pr-4">Course</th>
+              <th class="py-2.5 pr-4">Hours Progress</th>
+              <th class="py-2.5">Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="adminBody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOCUS TIMER -->
+  <div id="timerDock" class="hidden fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2">
+    <div id="timerPanel" class="hidden surface w-72 p-4 space-y-3">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-mode="pomo" class="t-mode btn-ghost !px-2 text-xs">25/5</button>
+        <button data-mode="custom" class="t-mode btn-ghost !px-2 text-xs">Custom</button>
+        <button data-mode="watch" class="t-mode btn-ghost !px-2 text-xs">Stopwatch</button>
+      </div>
+      <input id="timerMins" type="number" min="1" max="600" value="45" aria-label="Custom minutes" class="inp w-full hidden" />
+      <div class="text-center">
+        <div id="timerPhase" class="text-xs text-slate-400"></div>
+        <div id="timerClock" class="text-4xl font-extrabold text-white tabular-nums"></div>
+      </div>
+      <div class="flex gap-2">
+        <button id="timerStart" class="btn-primary flex-1">Start</button>
+        <button id="timerReset" class="btn-ghost">Reset</button>
+      </div>
+      <p id="timerToday" class="text-xs text-center text-emerald-400"></p>
+    </div>
+    <button id="timerToggle" class="btn-primary !rounded-full shadow-xl" aria-controls="timerPanel">Focus Timer</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut,
+      onAuthStateChanged, setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBhrw_a-k4QoxOdzw0G6oss913E1gjvb2I",
+      authDomain: "tracker-ebacc.firebaseapp.com",
+      projectId: "tracker-ebacc",
+      storageBucket: "tracker-ebacc.firebasestorage.app",
+      messagingSenderId: "692636839281",
+      appId: "1:692636839281:web:88853d4b548465b5b49ad0",
+      measurementId: "G-TQB9VC4TW1"
+    };
+
+    const ADMIN_EMAILS = ["aryanramawat81@gmail.com"];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    await setPersistence(auth, browserLocalPersistence);
+
+    let currentUser = null;
+    let isAdminUser = false;
+    let activeMode = "user";
+    let state = null;
+    let draftSubjects = [{ id: "s1", name: "", totalLectures: "", completedLectures: 0, totalHours: "" }];
+    let viewDate = new Date();
+    let selectedDate = toDateKey(new Date());
+
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    function fmtDate(v) {
+      if (!v) return "--";
+      const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + "T00:00:00" : v);
+      return isNaN(d) ? "--" : `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    function updateDateHints() {
+      document.querySelectorAll(".date-hint").forEach(h => {
+        const v = h.previousElementSibling.value;
+        h.textContent = v ? fmtDate(v) : "";
+      });
+    }
+    document.querySelectorAll('input[type="date"]').forEach(i => i.addEventListener("input", updateDateHints));
+
+    function cleanSubjects(list) {
+      return list.filter(s => String(s.name || "").trim()).map(s => {
+        const totalLectures = Math.max(0, Number(s.totalLectures) || 0);
+        const done = Math.max(0, Number(s.completedLectures) || 0);
+        return {
+          id: s.id, name: String(s.name).trim(), totalLectures,
+          completedLectures: totalLectures ? Math.min(totalLectures, done) : done,
+          totalHours: Math.max(0, Number(s.totalHours) || 0)
+        };
+      });
+    }
+    function setupError(subjects, hours) {
+      if (!subjects.length) return "Kam se kam 1 subject ka naam daalo.";
+      if (!(hours >= 0.5 && hours <= 24)) return "Daily target hours 0.5 se 24 ke beech rakho.";
+      return "";
+    }
+
+    function calcSubjectMetrics(sub) {
+      const totalLec = Number(sub.totalLectures || 0);
+      const doneLec = Math.max(0, Math.min(totalLec || Number.MAX_SAFE_INTEGER, Number(sub.completedLectures || 0)));
+      const totalHrs = Number(sub.totalHours || 0);
+      const avgHrs = totalLec > 0 ? totalHrs / totalLec : 0;
+      const doneHrs = totalLec > 0 ? Math.min(totalHrs, doneLec * avgHrs) : 0;
+      const leftHrs = Math.max(0, totalHrs - doneHrs);
+      const leftLec = Math.max(0, totalLec - doneLec);
+      const pct = totalHrs > 0 ? Math.round((doneHrs / totalHrs) * 100) : (totalLec > 0 ? Math.round((doneLec / totalLec) * 100) : 0);
+      return { totalLec, doneLec, leftLec, totalHrs, avgHrs, doneHrs, leftHrs, pct };
+    }
+
+    function getActiveThreeSubjects() {
+      return (state.subjects || []).filter(s => calcSubjectMetrics(s).leftLec > 0).slice(0, 3);
+    }
+
+    function hideAllViews() {
+      ["authGate", "roleModal", "onboardingView", "appShell", "timerDock"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    }
+
+    let saveTimer = null, pendingWrite = null;
+    function persistState(statusText = "Synced with Firestore") {
+      if (!currentUser || !state) return;
+      state.updatedAt = new Date().toISOString();
+      const name = (state.displayName || "Student").trim();
+      document.getElementById("userPill").textContent = name;
+      document.getElementById("syncStatus").textContent = "Saving...";
+      const uid = currentUser.uid, email = currentUser.email;
+      // state reference is read at flush time, so the latest values are written
+      const snapshot = state;
+      pendingWrite = async () => {
+        try {
+          // mergeFields replaces "state" fully, so removed keys do not linger
+          await setDoc(doc(db, "users", uid), { name: (snapshot.displayName || "Student").trim(), email, updatedAt: snapshot.updatedAt, state: snapshot },
+            { mergeFields: ["name", "email", "updatedAt", "state"] });
+          if (!pendingWrite) document.getElementById("syncStatus").textContent = statusText;
+        } catch (e) {
+          console.error(e);
+          document.getElementById("syncStatus").textContent = "Sync failed. Check internet and make any change to retry.";
+        }
+      };
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(flushState, 600);
+    }
+    function flushState() {
+      clearTimeout(saveTimer);
+      const write = pendingWrite;
+      pendingWrite = null;
+      return write ? write() : Promise.resolve();
+    }
+    window.addEventListener("pagehide", flushState);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flushState(); });
+
+    function renderSubjectEditor(containerId, arr, onChange) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = arr.map((s, i) => `
+        <div class="surface-soft p-3.5 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">#${i + 1} Subject</div>
+            <input value="${esc(s.name)}" placeholder="Subject name" data-i="${i}" data-f="name" class="sub-f inp w-full" />
+          </div>
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Total Lectures</div>
+            <input type="number" min="0" value="${s.totalLectures ?? ""}" placeholder="e.g. 60" data-i="${i}" data-f="totalLectures" class="sub-f inp w-full" />
+          </div>
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Total Hours</div>
+            <input type="number" min="0" step="0.5" value="${s.totalHours ?? ""}" placeholder="e.g. 120" data-i="${i}" data-f="totalHours" class="sub-f inp w-full" />
+          </div>
+          <div class="flex items-end">
+            ${arr.length > 1 ? `<button data-i="${i}" class="sub-rm btn-danger w-full">Remove</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".sub-f").forEach(inp => inp.oninput = () => {
+        const f = inp.dataset.f;
+        arr[inp.dataset.i][f] = ["totalLectures", "totalHours"].includes(f) ? Number(inp.value || 0) : inp.value;
+      });
+      box.querySelectorAll(".sub-rm").forEach(b => b.onclick = () => { arr.splice(Number(b.dataset.i), 1); onChange(); });
+    }
+
+    const renderOnboardSubjects = () => renderSubjectEditor("obSubjectsList", draftSubjects, renderOnboardSubjects);
+    document.getElementById("obAddSubBtn").onclick = () => {
+      draftSubjects.push({ id: "s" + Date.now(), name: "", totalLectures: "", completedLectures: 0, totalHours: "" });
+      renderOnboardSubjects();
+    };
+
+    document.getElementById("obFinishBtn").onclick = async () => {
+      const subjects = cleanSubjects(draftSubjects);
+      const dailyHours = Number(document.getElementById("obDailyHours").value);
+      const error = setupError(subjects, dailyHours);
+      document.getElementById("obMsg").textContent = error;
+      if (error) return;
+      state = {
+        displayName: document.getElementById("obName").value.trim() || "Student",
+        course: document.getElementById("obCourse").value.trim() || "Study Plan",
+        targetDate: document.getElementById("obTargetDate").value || "",
+        startDate: toDateKey(new Date()),
+        dailyHours, subjects, logs: {}
+      };
+      persistState("Created & Synced");
+      await flushState();
+      enterMode("user");
+    };
+
+    function enterMode(mode) {
+      activeMode = mode;
+      hideAllViews();
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("timerDock").classList.remove("hidden");
+      document.getElementById("userPill").textContent = state?.displayName || "Student";
+      document.getElementById("courseBadge").textContent = state?.course || "Study Plan";
+
+      const switchBtn = document.getElementById("switchModeBtn");
+      switchBtn.classList.toggle("hidden", !isAdminUser);
+
+      if (mode === "admin" && isAdminUser) {
+        document.getElementById("modeBadge").textContent = "Admin Mode";
+        switchBtn.textContent = "Switch to User";
+        document.getElementById("userNav").classList.add("hidden");
+        document.getElementById("overallProgressWrap").classList.add("hidden");
+        ["dashboard", "calendar", "setup"].forEach(t => document.getElementById(`tab-${t}`).classList.add("hidden"));
+        document.getElementById("tab-admin").classList.remove("hidden");
+        loadAdmin();
+      } else {
+        activeMode = "user";
+        document.getElementById("modeBadge").textContent = "User Mode";
+        switchBtn.textContent = "Switch to Admin";
+        document.getElementById("userNav").classList.remove("hidden");
+        document.getElementById("overallProgressWrap").classList.remove("hidden");
+        document.getElementById("tab-admin").classList.add("hidden");
+        switchTab("dashboard");
+      }
+    }
+
+    document.getElementById("chooseAdminBtn").onclick = () => enterMode("admin");
+    document.getElementById("chooseUserBtn").onclick = () => checkSetupAndEnterUser();
+    document.getElementById("switchModeBtn").onclick = () => activeMode === "admin" ? checkSetupAndEnterUser() : enterMode("admin");
+
+    function checkSetupAndEnterUser() {
+      if (state?.subjects?.length) enterMode("user");
+      else {
+        hideAllViews();
+        document.getElementById("onboardingView").classList.remove("hidden");
+        document.getElementById("obName").value = state?.displayName || "";
+        document.getElementById("onboardNameBadge").textContent = state?.displayName || "Student";
+        renderOnboardSubjects();
+      }
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+
+    function switchTab(tab) {
+      ["dashboard", "calendar", "setup"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("tab-active", b.dataset.tab === tab));
+      if (tab === "dashboard") renderDashboard();
+      if (tab === "calendar") { renderCalendar(); renderDayLog(); }
+      if (tab === "setup") renderSetup();
+    }
+
+    function computeVisionSchedule() {
+      const sim = (state.subjects || []).map(s => ({ ...s, remLec: calcSubjectMetrics(s).leftLec, avgHrs: calcSubjectMetrics(s).avgHrs }));
+      const dailyHrs = Math.max(0.5, Number(state.dailyHours || 6));
+      const map = new Map();
+      const finishDates = {};
+      const cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+
+      for (let i = 0; i < 730; i++) {
+        const key = toDateKey(cursor);
+        const isSunday = cursor.getDay() === 0;
+        const active = sim.filter(s => s.remLec > 0).slice(0, 3);
+        if (!active.length) break;
+
+        if (!isSunday) {
+          let budget = dailyHrs;
+          const labels = [];
+          for (const s of active) {
+            const stepHrs = s.avgHrs > 0 ? s.avgHrs : 1.5;
+            if (budget >= stepHrs * 0.6 || labels.length === 0) {
+              s.remLec = Math.max(0, s.remLec - 1);
+              budget -= stepHrs;
+              labels.push(s.name.split(" ")[0]);
+              if (s.remLec === 0 && !finishDates[s.id]) finishDates[s.id] = key;
+            }
+          }
+          map.set(key, labels);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      const lastFinish = Object.values(finishDates).sort().pop() || null;
+      return { map, finishDates, lastFinish };
+    }
+
+    async function adjustLectures(subId, delta) {
+      const s = state.subjects.find(x => x.id === subId);
+      if (!s) return;
+      const maxLec = Number(s.totalLectures || 9999);
+      const next = Math.max(0, Math.min(maxLec, Number((Number(s.completedLectures || 0) + delta).toFixed(2))));
+      if (next === Number(s.completedLectures || 0)) return;
+      s.completedLectures = next;
+      renderDashboard();
+      if (!document.getElementById("tab-calendar").classList.contains("hidden")) {
+        renderCalendar();
+        renderDayLog();
+      }
+      await persistState("Lectures synced");
+    }
+
+    function renderDashboard() {
+      const subs = state.subjects || [];
+      let totalHrs = 0, doneHrs = 0, totalLec = 0, doneLec = 0;
+      subs.forEach(s => { const m = calcSubjectMetrics(s); totalHrs += m.totalHrs; doneHrs += m.doneHrs; totalLec += m.totalLec; doneLec += m.doneLec; });
+
+      const leftHrs = Math.max(0, totalHrs - doneHrs);
+      const pct = totalHrs > 0 ? Math.round((doneHrs / totalHrs) * 100) : 0;
+      const active3 = getActiveThreeSubjects();
+      const vision = computeVisionSchedule();
+
+      document.getElementById("overallProgressText").textContent = `${pct}%`;
+      document.getElementById("overallHoursMeta").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
+      document.getElementById("overallProgressBar").style.width = `${Math.min(100, pct)}%`;
+      document.getElementById("overallLecMeta").textContent = `${doneLec} / ${totalLec} lectures`;
+      document.getElementById("activeQueueMeta").textContent = `Active 3: ${active3.map(s => s.name).join(" • ") || "All Done"}`;
+
+      document.getElementById("statHrs").textContent = `${doneHrs.toFixed(1)} / ${totalHrs.toFixed(1)} hrs`;
+      document.getElementById("statLeftHrs").textContent = `Left: ${leftHrs.toFixed(1)} hrs`;
+
+      const dailyGoal = Number(state.dailyHours || 0);
+      const etaDays = dailyGoal > 0 ? Math.ceil(leftHrs / dailyGoal) : 0;
+      document.getElementById("statFinishDate").textContent = vision.lastFinish ? fmtDate(vision.lastFinish) : (leftHrs === 0 ? "Done!" : "--");
+      document.getElementById("statEta").textContent = dailyGoal > 0 ? `${etaDays} days (${(etaDays / 30).toFixed(1)}m)` : "Set daily hrs";
+
+      const daysPassed = Math.max(0, Math.floor((new Date() - new Date(state.startDate || new Date())) / 86400000));
+      const diffHrs = doneHrs - Math.min(totalHrs, daysPassed * dailyGoal);
+      const st = document.getElementById("statStanding");
+      const stSub = document.getElementById("statStandingSub");
+      if (dailyGoal <= 0) { st.textContent = "--"; st.className = "text-xl font-extrabold text-white"; stSub.textContent = "Set daily goal"; }
+      else if (diffHrs > 0.5) { st.textContent = "Ahead"; st.className = "text-xl font-extrabold text-emerald-400"; stSub.textContent = `+${diffHrs.toFixed(1)} hrs`; }
+      else if (diffHrs < -0.5) { st.textContent = "Backlog"; st.className = "text-xl font-extrabold text-rose-400"; stSub.textContent = `${Math.abs(diffHrs).toFixed(1)} hrs behind`; }
+      else { st.textContent = "On Track"; st.className = "text-xl font-extrabold text-blue-400"; stSub.textContent = "Exact pace"; }
+
+      const backlogDays = Object.values(state.logs || {}).filter(l => l.dayColor === "yellow").length;
+      document.getElementById("statBacklogDays").textContent = backlogDays;
+      document.getElementById("statTarget").textContent = `Target: ${fmtDate(state.targetDate)}`;
+
+      document.getElementById("subjectList").innerHTML = subs.map((s, idx) => {
+        const m = calcSubjectMetrics(s);
+        const isActive = active3.some(a => a.id === s.id);
+        const finish = vision.finishDates[s.id];
+        return `
+          <div class="surface-soft p-4 ${isActive ? "border-blue-500/50 bg-blue-950/15" : ""} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isActive ? "bg-blue-500/25 text-blue-200 border border-blue-400/35" : "bg-slate-800 text-slate-400"}">#${idx + 1}</span>
+                <span class="font-bold text-white">${esc(s.name)}</span>
+                <span class="text-[11px] text-slate-400">Avg ${m.avgHrs.toFixed(2)}h/lec${finish ? ` • Est: ${fmtDate(finish)}` : ""}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-slate-200 font-semibold mr-1">${m.doneLec}/${m.totalLec} (${m.pct}%)</span>
+                <button data-id="${s.id}" data-d="-1" aria-label="Ek lecture kam karo" class="lec-adj btn-step">-1</button>
+                <button data-id="${s.id}" data-d="1" aria-label="Ek lecture jodo" class="lec-adj btn-step plus">+1</button>
+                <button data-i="${idx}" data-dir="-1" class="mv btn-ghost !px-2.5 !py-1 text-xs">↑</button>
+                <button data-i="${idx}" data-dir="1" class="mv btn-ghost !px-2.5 !py-1 text-xs">↓</button>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full transition-all" style="width:${Math.min(100, m.pct)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".lec-adj").forEach(b => b.onclick = () => adjustLectures(b.dataset.id, Number(b.dataset.d)));
+      document.querySelectorAll(".mv").forEach(b => b.onclick = async () => {
+        const i = Number(b.dataset.i), j = i + Number(b.dataset.dir);
+        if (j < 0 || j >= state.subjects.length) return;
+        [state.subjects[i], state.subjects[j]] = [state.subjects[j], state.subjects[i]];
+        renderDashboard();
+        await persistState("Order synced");
+      });
+    }
+
+    function renderCalendar() {
+      const y = viewDate.getFullYear(), m = viewDate.getMonth();
+      const first = new Date(y, m, 1).getDay();
+      const days = new Date(y, m + 1, 0).getDate();
+      document.getElementById("monthLabel").textContent = viewDate.toLocaleString("default", { month: "long", year: "numeric" });
+
+      const vision = computeVisionSchedule();
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < first; i++) grid.innerHTML += `<div></div>`;
+
+      for (let d = 1; d <= days; d++) {
+        const dateObj = new Date(y, m, d);
+        const key = toDateKey(dateObj);
+        const isSunday = dateObj.getDay() === 0;
+        const log = state.logs?.[key];
+        const hasLog = log && Object.values(log.statuses || {}).some(v => v && v !== "none");
+
+        let cls = "border border-slate-800/90 bg-slate-950/60 text-slate-300";
+        if (isSunday && !hasLog) cls = "border border-white/80 bg-slate-900/65 text-white";
+        else if (log?.dayColor === "green") cls = "border border-emerald-400 bg-emerald-500/20 text-emerald-100";
+        else if (log?.dayColor === "orange") cls = "border border-orange-400 bg-orange-500/20 text-orange-100";
+        else if (log?.dayColor === "yellow") cls = "border border-yellow-300 bg-yellow-400/20 text-yellow-100";
+
+        const isSel = key === selectedDate ? "ring-2 ring-blue-400" : "";
+        const visionLabels = vision.map.get(key) || [];
+        const subLine = hasLog ? (log.dayColor || "logged") : (isSunday ? "OFF" : visionLabels.join(", "));
+
+        const btn = document.createElement("button");
+        btn.className = `cal-tile text-[11px] ${cls} ${isSel}`;
+        btn.innerHTML = `<span class="font-bold">${d}</span><span class="text-[8.5px] leading-tight opacity-90 whitespace-normal break-words w-full text-left">${subLine || ""}</span>`;
+        btn.onclick = () => { selectedDate = key; renderCalendar(); renderDayLog(); };
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderDayLog() {
+      document.getElementById("selectedDateLabel").textContent = fmtDate(selectedDate);
+      const dObj = new Date(selectedDate + "T00:00:00");
+      const isSunday = dObj.getDay() === 0;
+      document.getElementById("selectedDayMeta").textContent = isSunday ? "Sunday (Off — logging turns it Green/Orange)" : "Update your active 3 subjects for this day";
+
+      const log = state.logs?.[selectedDate] || { statuses: {}, notes: "" };
+      const activeIds = new Set(getActiveThreeSubjects().map(s => s.id));
+      // history first-class: anything already marked on this date stays visible
+      const pool = (state.subjects || []).filter(s => activeIds.has(s.id) || (log.statuses?.[s.id] && log.statuses[s.id] !== "none"));
+      document.getElementById("dayNotes").value = log.notes || "";
+
+      document.getElementById("dailySubjectLogs").innerHTML = pool.map(s => {
+        const cur = log.statuses?.[s.id] || "none";
+        return `
+          <div class="surface-soft p-3 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-white truncate">${esc(s.name)}</span>
+            <select data-id="${s.id}" class="sub-status inp py-1.5 text-xs">
+              <option value="none" ${cur === "none" ? "selected" : ""}>Not marked</option>
+              <option value="done" ${cur === "done" ? "selected" : ""}>Done (1 lec)</option>
+              <option value="half" ${cur === "half" ? "selected" : ""}>Half (0.5 lec)</option>
+              <option value="missed" ${cur === "missed" ? "selected" : ""}>Missed (0 lec)</option>
+            </select>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function scoreToDelta(status) {
+      if (status === "done") return 1;
+      if (status === "half") return 0.5;
+      return 0;
+    }
+
+    document.getElementById("markAllDoneBtn").onclick = () => {
+      document.querySelectorAll(".sub-status").forEach(sel => { sel.value = "done"; });
+    };
+
+    document.getElementById("saveDayBtn").onclick = async () => {
+      const prevLog = state.logs?.[selectedDate] || { statuses: {} };
+      const nextStatuses = { ...(prevLog.statuses || {}) };
+      document.querySelectorAll(".sub-status").forEach(sel => { nextStatuses[sel.dataset.id] = sel.value; });
+
+      const allIds = new Set([...Object.keys(prevLog.statuses || {}), ...Object.keys(nextStatuses)]);
+      allIds.forEach(id => {
+        const delta = scoreToDelta(nextStatuses[id] || "none") - scoreToDelta(prevLog.statuses?.[id] || "none");
+        const sub = state.subjects.find(s => s.id === id);
+        if (sub && delta !== 0) {
+          const maxLec = Number(sub.totalLectures || 9999);
+          sub.completedLectures = Math.max(0, Math.min(maxLec, Number((Number(sub.completedLectures || 0) + delta).toFixed(2))));
+        }
+      });
+
+      const vals = Object.values(nextStatuses).filter(v => v !== "none");
+      let dayColor = "none";
+      if (vals.length) {
+        if (vals.every(v => v === "done")) dayColor = "green";
+        else if (vals.every(v => v === "missed")) dayColor = "yellow";
+        else dayColor = "orange";
+      }
+
+      state.logs[selectedDate] = { statuses: nextStatuses, dayColor, notes: document.getElementById("dayNotes").value };
+      persistState("Vision updated");
+      document.getElementById("dayMsg").textContent = "Saved!";
+      setTimeout(() => document.getElementById("dayMsg").textContent = "", 1800);
+      renderDashboard();
+      renderCalendar();
+      renderDayLog();
+    };
+
+    let cfgDraft = [];
+    const renderCfgSubjects = () => renderSubjectEditor("cfgSubjectsList", cfgDraft, renderCfgSubjects);
+    function renderSetup() {
+      document.getElementById("cfgName").value = state.displayName || "";
+      document.getElementById("cfgCourse").value = state.course || "";
+      document.getElementById("cfgTargetDate").value = state.targetDate || "";
+      document.getElementById("cfgDailyHours").value = state.dailyHours || "";
+      cfgDraft = structuredClone(state.subjects || []);
+      renderCfgSubjects();
+      updateDateHints();
+    }
+
+    document.getElementById("cfgAddSubBtn").onclick = () => {
+      cfgDraft.push({ id: "s" + Date.now(), name: "", totalLectures: "", completedLectures: 0, totalHours: "" });
+      renderCfgSubjects();
+    };
+
+    document.getElementById("cfgSaveBtn").onclick = async () => {
+      const subjects = cleanSubjects(cfgDraft);
+      const hours = Number(document.getElementById("cfgDailyHours").value);
+      const error = setupError(subjects, hours);
+      const msg = document.getElementById("cfgMsg");
+      msg.classList.toggle("text-rose-400", !!error);
+      msg.classList.toggle("text-emerald-400", !error);
+      msg.textContent = error;
+      if (error) return;
+      state.subjects = subjects;
+      state.displayName = (document.getElementById("cfgName").value || "Student").trim();
+      state.course = document.getElementById("cfgCourse").value.trim() || "Study Plan";
+      state.targetDate = document.getElementById("cfgTargetDate").value || "";
+      state.dailyHours = hours;
+      persistState("Setup synced");
+      renderSetup();
+      document.getElementById("courseBadge").textContent = state.course;
+      document.getElementById("cfgMsg").textContent = "Saved!";
+      setTimeout(() => document.getElementById("cfgMsg").textContent = "", 1800);
+    };
+
+    async function loadAdmin() {
+      if (!isAdminUser) return;
+      const body = document.getElementById("adminBody");
+      body.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Loading...</td></tr>`;
+      const snap = await getDocs(collection(db, "users"));
+      body.innerHTML = "";
+      snap.forEach(d => {
+        const u = d.data();
+        const subs = u.state?.subjects || [];
+        let total = 0, done = 0;
+        subs.forEach(s => { const m = calcSubjectMetrics(s); total += m.totalHrs; done += m.doneHrs; });
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        body.innerHTML += `
+          <tr class="hover:bg-slate-800/35 transition-colors">
+            <td class="py-3 pr-4 font-semibold text-white">${esc(u.state?.displayName || "Student")}</td>
+            <td class="py-3 pr-4 text-slate-300">${esc(u.state?.course || "-")}</td>
+            <td class="py-3 pr-4 text-blue-400 font-medium">${done.toFixed(1)} / ${total.toFixed(1)} hrs (${pct}%)</td>
+            <td class="py-3 text-xs text-slate-400">${u.updatedAt ? `${fmtDate(u.updatedAt)}, ${new Date(u.updatedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : "-"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "studyflow-backup.json";
+      a.click();
+    };
+
+    function parseBackup(data) {
+      const fail = m => { throw new Error(m); };
+      const obj = v => v && typeof v === "object" && !Array.isArray(v);
+      const num = v => v === "" || v == null || (Number.isFinite(Number(v)) && Number(v) >= 0);
+      const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
+      if (!obj(data) || !Array.isArray(data.subjects)) fail("Ye StudyFlow backup nahi lag raha.");
+      const ids = new Set();
+      data.subjects.forEach(s => {
+        if (!obj(s) || !/^[\w-]{1,60}$/.test(s.id) || ids.has(s.id) || typeof s.name !== "string" ||
+            !num(s.totalLectures) || !num(s.completedLectures) || !num(s.totalHours)) fail("Subject data galat hai.");
+        ids.add(s.id);
+      });
+      const subjects = cleanSubjects(data.subjects);
+      const error = setupError(subjects, Number(data.dailyHours));
+      if (error) fail(error);
+      const logs = {};
+      if (data.logs != null && !obj(data.logs)) fail("Logs data galat hai.");
+      Object.entries(data.logs || {}).forEach(([key, log]) => {
+        if (!isDate(key) || !obj(log) || !obj(log.statuses || {})) fail("Day log galat hai.");
+        const statuses = {};
+        Object.entries(log.statuses || {}).forEach(([id, v]) => {
+          if (!/^[\w-]{1,60}$/.test(id) || !["none","done","half","missed"].includes(v)) fail("Day status galat hai.");
+          statuses[id] = v;
+        });
+        logs[key] = { statuses, dayColor: ["green","orange","yellow"].includes(log.dayColor) ? log.dayColor : "none", notes: String(log.notes || "") };
+      });
+      return {
+        displayName: String(data.displayName || "Student").slice(0, 80),
+        course: String(data.course || "Study Plan").slice(0, 120),
+        targetDate: isDate(data.targetDate) ? data.targetDate : "",
+        startDate: isDate(data.startDate) ? data.startDate : toDateKey(new Date()),
+        dailyHours: Number(data.dailyHours), subjects, logs
+      };
+    }
+    const importInput = document.getElementById("importJsonInput");
+    document.getElementById("importJsonBtn").onclick = () => importInput.click();
+    importInput.onchange = async () => {
+      const file = importInput.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 900000) throw new Error("File bahut badi hai.");
+        const next = parseBackup(JSON.parse(await file.text()));
+        if (!confirm("Current data is backup se replace ho jayega. Continue?")) return;
+        state = next;
+        persistState("Backup imported");
+        await flushState();
+        enterMode("user");
+      } catch (e) { alert("Import nahi hua: " + e.message); }
+      finally { importInput.value = ""; }
+    };
+
+    // ---- Focus timer: localStorage only, never writes to Firestore ----
+    const $ = id => document.getElementById(id);
+    const timer = { mode: "pomo", brk: false, running: false, elapsed: 0, last: 0 };
+    const studyKey = () => `studyflow-focus-${currentUser?.uid || "guest"}`;
+    let memoryLog = {};
+    function readLog() { try { return JSON.parse(localStorage.getItem(studyKey())) || {}; } catch { return memoryLog; } }
+    function addStudy(ms) {
+      const log = readLog(), key = toDateKey(new Date());
+      log[key] = (log[key] || 0) + ms;
+      memoryLog = log;
+      try { localStorage.setItem(studyKey(), JSON.stringify(log)); } catch {}
+    }
+    const duration = () => timer.mode === "watch" ? Infinity :
+      (timer.mode === "pomo" ? (timer.brk ? 5 : 25) : Math.min(600, Math.max(1, Number($("timerMins").value) || 45))) * 60000;
+    function paintTimer() {
+      const ms = timer.mode === "watch" ? timer.elapsed : Math.max(0, duration() - timer.elapsed);
+      const sec = timer.mode === "watch" ? Math.floor(ms / 1000) : Math.ceil(ms / 1000);
+      const p = n => String(n).padStart(2, "0");
+      const h = Math.floor(sec / 3600);
+      $("timerClock").textContent = `${h ? h + ":" : ""}${p(Math.floor(sec / 60) % 60)}:${p(sec % 60)}`;
+      $("timerPhase").textContent = timer.brk ? "Break" : "Focus";
+      $("timerStart").textContent = timer.running ? "Pause" : "Start";
+      $("timerToggle").textContent = timer.running ? `${$("timerPhase").textContent} ${$("timerClock").textContent}` : "Focus Timer";
+      const mins = Math.floor((readLog()[toDateKey(new Date())] || 0) / 60000);
+      $("timerToday").textContent = `Aaj ki padhai (${fmtDate(toDateKey(new Date()))}): ${Math.floor(mins / 60)}h ${mins % 60}m`;
+      $("timerMins").classList.toggle("hidden", timer.mode !== "custom");
+      document.querySelectorAll(".t-mode").forEach(b => b.classList.toggle("tab-active", b.dataset.mode === timer.mode));
+    }
+    function beep() {
+      try {
+        const ctx = new AudioContext(), o = ctx.createOscillator();
+        o.connect(ctx.destination); o.frequency.value = 880; o.start(); o.stop(ctx.currentTime + 0.35);
+        o.onended = () => ctx.close();
+      } catch {}
+    }
+    function tick() {
+      if (!timer.running) return;
+      const now = Date.now();
+      const step = Math.min(now - timer.last, duration() - timer.elapsed);
+      timer.last = now;
+      timer.elapsed += step;
+      if (!timer.brk && step > 0) addStudy(step);
+      if (timer.elapsed >= duration()) {
+        timer.running = false; timer.elapsed = 0;
+        timer.brk = timer.mode === "pomo" && !timer.brk;
+        beep();
+      }
+      paintTimer();
+    }
+    function resetTimer() { tick(); Object.assign(timer, { running: false, brk: false, elapsed: 0 }); paintTimer(); }
+    setInterval(tick, 500);
+    $("timerToggle").onclick = () => { $("timerPanel").classList.toggle("hidden"); paintTimer(); };
+    $("timerStart").onclick = () => {
+      if (timer.running) { tick(); timer.running = false; }
+      else { timer.running = true; timer.last = Date.now(); }
+      paintTimer();
+    };
+    $("timerReset").onclick = resetTimer;
+    $("timerMins").onchange = resetTimer;
+    document.querySelectorAll(".t-mode").forEach(b => b.onclick = () => { resetTimer(); timer.mode = b.dataset.mode; paintTimer(); });
+
+    document.getElementById("gateLoginBtn").onclick = async () => {
+      try { await signInWithPopup(auth, provider); }
+      catch (e) {
+        const err = document.getElementById("authError");
+        err.textContent = e.message;
+        err.classList.remove("hidden");
+      }
+    };
+    document.getElementById("logoutBtn").onclick = async () => { resetTimer(); await flushState(); await signOut(auth); };
+    document.getElementById("prevMonth").onclick = () => { viewDate.setMonth(viewDate.getMonth() - 1); renderCalendar(); };
+    document.getElementById("nextMonth").onclick = () => { viewDate.setMonth(viewDate.getMonth() + 1); renderCalendar(); };
+    document.getElementById("refreshAdminBtn").onclick = loadAdmin;
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) { hideAllViews(); document.getElementById("authGate").classList.remove("hidden"); return; }
+      isAdminUser = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+      const snap = await getDoc(doc(db, "users", user.uid));
+      state = snap.exists() ? snap.data().state : null;
+      if (state && !state.logs) state.logs = {};
+
+      if (isAdminUser) {
+        hideAllViews();
+        document.getElementById("roleModal").classList.remove("hidden");
+        document.getElementById("roleNameLabel").textContent = state?.displayName || "Admin";
+      } else {
+        checkSetupAndEnterUser();
+      }
+    });
+  </script>
+</body>
+</html>
