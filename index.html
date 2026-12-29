@@ -147,7 +147,7 @@
     }
     .google-btn:hover { background: #ffffff; transform: translateY(-1px); }
     .cal-tile {
-      min-height: 62px;
+      min-height: 66px;
       padding: 6px;
       border-radius: 12px;
       display: flex;
@@ -777,11 +777,11 @@
 
         const isSel = key === selectedDate ? "ring-2 ring-blue-400" : "";
         const visionLabels = vision.map.get(key) || [];
-        const subLine = hasLog ? (log.dayColor || "logged") : (isSunday ? "OFF" : visionLabels.slice(0, 2).join(", "));
+        const subLine = hasLog ? (log.dayColor || "logged") : (isSunday ? "OFF" : visionLabels.join(", "));
 
         const btn = document.createElement("button");
         btn.className = `cal-tile text-[11px] ${cls} ${isSel}`;
-        btn.innerHTML = `<span class="font-bold">${d}</span><span class="text-[9px] leading-tight opacity-85 truncate w-full text-left">${subLine || ""}</span>`;
+        btn.innerHTML = `<span class="font-bold">${d}</span><span class="text-[8.5px] leading-tight opacity-90 whitespace-normal break-words w-full text-left">${subLine || ""}</span>`;
         btn.onclick = () => { selectedDate = key; renderCalendar(); renderDayLog(); };
         grid.appendChild(btn);
       }
